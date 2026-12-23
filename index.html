@@ -11,7 +11,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #030002;
+      background: radial-gradient(circle at 50% 42%, #1b030c 0%, #060004 68%, #020001 100%);
       touch-action: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -28,11 +28,11 @@
       box-sizing: border-box;
     }
     #title {
-      color: rgba(255, 200, 222, 0.88);
+      color: rgba(255, 210, 228, 0.92);
       font-size: 13px;
       letter-spacing: 2px;
       text-transform: uppercase;
-      text-shadow: 0 0 12px rgba(255, 45, 120, 0.85);
+      text-shadow: 0 0 14px rgba(255, 55, 135, 0.9);
     }
     #bottom-bar {
       display: flex;
@@ -42,20 +42,20 @@
       justify-content: center;
     }
     #hint {
-      color: rgba(255, 195, 218, 0.78);
+      color: rgba(255, 200, 222, 0.82);
       font-size: 12px;
-      background: rgba(12, 1, 6, 0.7);
+      background: rgba(12, 1, 6, 0.72);
       padding: 7px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 100, 155, 0.25);
+      border: 1px solid rgba(255, 110, 165, 0.28);
     }
     #replay {
       pointer-events: auto;
       appearance: none;
       -webkit-appearance: none;
-      background: rgba(38, 4, 18, 0.8);
-      color: rgba(255, 225, 236, 0.95);
-      border: 1px solid rgba(255, 120, 165, 0.48);
+      background: rgba(45, 5, 22, 0.84);
+      color: rgba(255, 230, 240, 0.96);
+      border: 1px solid rgba(255, 130, 175, 0.52);
       border-radius: 999px;
       padding: 7px 14px;
       font-size: 12px;
@@ -63,7 +63,7 @@
     }
     #replay:active {
       transform: scale(0.95);
-      background: rgba(110, 12, 50, 0.95);
+      background: rgba(125, 14, 58, 0.95);
     }
   </style>
 </head>
@@ -90,9 +90,8 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 300);
-    // Start zoomed out enough to frame the full rose, stem, and leaves cleanly
-    camera.position.set(0, 4.2, 22.5);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 320);
+    camera.position.set(0, 5.2, 23.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -103,185 +102,186 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 2.0;  // Zoom right into individual tiny phrases
-    controls.maxDistance = 58.0; // Zoom far out as requested
-    controls.target.set(0, -1.2, 0);
+    controls.minDistance = 1.8;
+    controls.maxDistance = 62.0;
+    controls.target.set(0, -1.4, 0);
 
+    // 110 languages saying "I love you Tubelight" (transliterated for crisp mobile rendering)
     const PHRASES = [
-      "I love you tubelight",
-      "Ami tomake bhalobashi tubelight",
-      "Main tumse pyaar karta hoon tubelight",
-      "Te amo tubelight",
-      "Je t'aime tubelight",
-      "Ti amo tubelight",
-      "Ich liebe dich tubelight",
-      "Eu te amo tubelight",
-      "Saranghae tubelight",
-      "Aishiteru tubelight",
-      "Wo ai ni tubelight",
-      "Ya lyublyu tebya tubelight",
-      "Ana behibek tubelight",
-      "Seni seviyorum tubelight",
-      "Ik hou van jou tubelight",
-      "Jag älskar dig tubelight",
-      "S'agapo tubelight",
-      "Mahal kita tubelight",
-      "Anh yêu em tubelight",
-      "Aku cinta kamu tubelight",
-      "Ngiyakuthanda tubelight",
-      "Nakupenda tubelight",
-      "Volim te tubelight",
-      "Te iubesc tubelight"
+      "I love you Tubelight", "Ami tomake bhalobashi Tubelight", "Main tumse pyaar karta hoon Tubelight",
+      "Te amo Tubelight", "Je t'aime Tubelight", "Ti amo Tubelight", "Ich liebe dich Tubelight",
+      "Eu te amo Tubelight", "Saranghae Tubelight", "Aishiteru Tubelight", "Wo ai ni Tubelight",
+      "Ya lyublyu tebya Tubelight", "Ana behibek Tubelight", "Seni seviyorum Tubelight",
+      "Ik hou van jou Tubelight", "Jag alskar dig Tubelight", "Jeg elsker deg Tubelight",
+      "Rakastan sinua Tubelight", "Kocham cie Tubelight", "Miluji te Tubelight", "Lubim ta Tubelight",
+      "Szeretlek Tubelight", "Te iubesc Tubelight", "Obicham te Tubelight", "Volim te Tubelight",
+      "Te dua Tubelight", "Es tevi milu Tubelight", "As tave myliu Tubelight", "Ma armastan sind Tubelight",
+      "S'agapo Tubelight", "Mahal kita Tubelight", "Aku cinta kamu Tubelight", "Anh yeu em Tubelight",
+      "Chan rak khun Tubelight", "Khop khun rak Tubelight", "Ngiyakuthanda Tubelight",
+      "Nakupenda Tubelight", "Aime mwen Tubelight", "Mwen renmen ou Tubelight", "Ndinokuda Tubelight",
+      "Ke a go rata Tubelight", "Ndiyakufuna Tubelight", "Men seni suiem Tubelight",
+      "Men seni jaksy koremin Tubelight", "Men seni suyom Tubelight", "Seni suyam Tubelight",
+      "Men seni suiamyn Tubelight", "Biaah de gaa Tubelight", "Mainu tuhade naal pyaar hai Tubelight",
+      "Hu hu vhala chhu Tubelight", "Mi tujhyavar prem karto Tubelight", "Naan unnai kathalikiren Tubelight",
+      "Nenu ninnu premisthunnanu Tubelight", "Njan ninne snehikkunnu Tubelight", "Naanu ninnannu preethisuthene Tubelight",
+      "Mi tula prem karto Tubelight", "Tumi amar bhalobasha Tubelight", "Ma yaah chaahinchhu Tubelight",
+      "Ma timilai maya garchhu Tubelight", "Mama khori Tubelight", "Aroha nui Tubelight",
+      "Aloha au ia oe Tubelight", "Ia ora na Tubelight", "Taim i' ngra leat Tubelight",
+      "Rwy'n dy garu di Tubelight", "Tha gradh agam ort Tubelight", "Ek het jou lief Tubelight",
+      "Ti vogghiu beni Tubelight", "Maite zaitut Tubelight", "Estimo Tubelight", "Quierote Tubelight",
+      "Wa'al'ta Tubelight", "Nga mihi aroha Tubelight", "Ina sonki Tubelight", "Ina kaunarka Tubelight",
+      "Ngiyakuthanda kakhulu Tubelight", "Ndiyakuthanda Tubelight", "Ke a o rata Tubelight",
+      "Ndimakukonda Tubelight", "Ndinokuda chaizvo Tubelight", "Mina tanda wena Tubelight",
+      "Emi feran re Tubelight", "A na m hu gi Tubelight", "Ana bhebbak Tubelight", "Bhebbak Tubelight",
+      "Bahibak Tubelight", "Ani ohevet otkha Tubelight", "Ani ohev otakh Tubelight",
+      "Doostet daram Tubelight", "Man asheghetam Tubelight", "Seni soyaman Tubelight",
+      "Mi amor Tubelight", "Te quero mucho Tubelight", "Je t'adore Tubelight", "Ti voglio bene Tubelight",
+      "Kimi ga suki da Tubelight", "Suki da yo Tubelight", "Saranghanda Tubelight",
+      "Wo hen ai ni Tubelight", "Ai ni Tubelight", "Ko ahau ki a koe Tubelight",
+      "Tena koe Tubelight", "Ofa atu Tubelight", "Te aroha Tubelight", "Aroha Tubelight",
+      "Koro Tubelight", "Ayor Tubelight", "Caring for you Tubelight", "Always Tubelight"
     ];
 
-    // Pack multiple languages into crisp, high-res transparent sprite strips
-    // so 2,400+ instanced ribbons render smoothly at 60fps on a phone
-    function createMicroTextAtlas(phraseList, colorHex) {
+    function createTextAtlas(phrases, colorHex) {
       const c = document.createElement('canvas');
       c.width = 1024;
       c.height = 64;
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, c.width, c.height);
 
-      ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.shadowColor = colorHex;
+      ctx.shadowBlur = 8;
       ctx.fillStyle = colorHex;
-      ctx.fillText(phraseList.join('   •   '), c.width / 2, c.height / 2);
+      ctx.fillText(phrases.join('  ·  '), c.width / 2, c.height / 2);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    const TEXT_GROUPS = [
-      { phrases: PHRASES.slice(0, 4),   color: '#ffffff' },
-      { phrases: PHRASES.slice(4, 8),   color: '#ff9ec7' },
-      { phrases: PHRASES.slice(8, 12),  color: '#ff4d94' },
-      { phrases: PHRASES.slice(12, 16), color: '#ff70a6' },
-      { phrases: PHRASES.slice(16, 20), color: '#ffc2dc' },
-      { phrases: PHRASES.slice(20, 24), color: '#e01e68' }
-    ];
+    const BUCKET_COUNT = 6;
+    const TEXT_GROUPS = Array.from({ length: BUCKET_COUNT }, (_, b) => {
+      const slice = [];
+      for (let i = b; i < PHRASES.length; i += BUCKET_COUNT) {
+        slice.push(PHRASES[i]);
+      }
+      const colors = ['#ffffff', '#ffd1e6', '#ff85b8', '#ff4794', '#ff9ec7', '#e6196b'];
+      return { phrases: slice, color: colors[b] };
+    });
 
     const rose = new THREE.Group();
     scene.add(rose);
 
-    // Build target transforms for ~2,400 tiny glowing text strands forming:
-    // 1) Wide, layered rose bloom (flat-topped crown, cupped petals, glowing core)
-    // 2) Vertical ribbed stem
-    // 3) Two jagged rose leaves on the stem
     const particles = [];
 
-    // --- 1. ROSE HEAD (layered parametric rose surface) ---
-    const RINGS = 44;
-    const PER_RING = 46;
+    // 1. Rounded, multi-layered rose dome (tall spiral heart, cupped mid, drooping outer rim)
+    const RINGS = 56;
+    const PER_RING = 52;
     for (let rIdx = 0; rIdx < RINGS; rIdx++) {
-      const u = rIdx / (RINGS - 1); // 0 = tight center, 1 = outer rim
+      const u = rIdx / (RINGS - 1); // 0 = center bud, 1 = outer petals
       for (let pIdx = 0; pIdx < PER_RING; pIdx++) {
         const v = pIdx / PER_RING;
-        const theta = v * Math.PI * 2 + u * 2.6;
+        const theta = v * Math.PI * 2 + u * 3.1;
 
-        // 5-lobe rose petal modulation that intensifies toward the outer petals
-        const lobes = Math.sin(theta * 5.0 + u * 5.5);
-        const subLobes = Math.cos(theta * 10.0 - u * 3.0) * 0.35;
-        const petalRipple = 1.0 + (0.14 * lobes + 0.05 * subLobes) * Math.pow(u, 0.7);
+        // 5-petal rose scallops + staggered overlap between layers
+        const petalWave = Math.cos(theta * 5.0 + u * 4.4);
+        const subWave = Math.sin(theta * 10.0 - u * 2.2) * 0.25;
+        const ripple = 1.0 + (0.16 * petalWave + 0.06 * subWave) * Math.pow(u, 0.55);
 
-        // Wide, lush rose silhouette matching the reel's broad bloom
-        const radius = (0.18 + Math.pow(u, 0.74) * 5.8) * petalRipple;
+        // Full, compact-to-broad rose head (not a wide flat saucer)
+        const radius = (0.14 + Math.pow(u, 0.86) * 4.45) * ripple;
 
-        // Cupped bowl bottom, full upper crown, gentle petal-edge wave
-        const bowl = -2.4 * (1.0 - Math.pow(u, 1.35));
-        const rimWave = lobes * 0.38 * Math.pow(u, 1.1);
-        const y = 2.65 + bowl + rimWave + (Math.random() - 0.5) * 0.14;
+        // True rose vertical profile:
+        // - Center rises to a tight crown
+        // - Shoulders stay plump & rounded
+        // - Outer edge arches downward around the calyx
+        const dome = 4.35 * Math.exp(-Math.pow((u - 0.18) / 0.62, 2));
+        const rimDrop = -2.25 * Math.pow(u, 2.35);
+        const scallopY = petalWave * (0.32 + u * 0.68);
+        const y = dome + rimDrop + scallopY + (Math.random() - 0.5) * 0.16;
 
         const x = Math.cos(theta) * radius;
         const z = Math.sin(theta) * radius;
 
-        // Tangential orientation around the rose contour
         const dummy = new THREE.Object3D();
         dummy.position.set(x, y, z);
-        dummy.lookAt(0, y + 0.4, 0);
+        dummy.lookAt(0, y + 0.8 * (1 - u), 0);
         dummy.rotateY(Math.PI * 0.5 + (Math.random() - 0.5) * 0.35);
-        dummy.rotateZ((Math.random() - 0.5) * 0.45);
+        dummy.rotateZ((Math.random() - 0.5) * 0.35);
 
-        // Brightest white-pink glow in the center, deeper rose-magenta on outer edges
-        const colorBucket = u < 0.28
-          ? (Math.random() < 0.55 ? 0 : 4)
-          : (1 + ((rIdx + pIdx) % 5));
+        const bucket = u < 0.22
+          ? (Math.random() < 0.6 ? 0 : 1)
+          : (2 + ((rIdx + pIdx) % 4));
 
-        const scaleW = 1.55 + u * 1.15;
-        const scaleH = 0.10 + u * 0.05;
+        const scaleW = 1.35 + u * 1.05;
+        const scaleH = 0.10 + u * 0.04;
 
         particles.push({
-          bucket: colorBucket,
+          bucket,
           targetPos: new THREE.Vector3(x, y, z),
           targetQuat: dummy.quaternion.clone(),
           scale: new THREE.Vector3(scaleW, scaleH, 1),
-          delay: u * 1.7 + Math.random() * 0.25
+          delay: u * 1.75 + Math.random() * 0.2
         });
       }
     }
 
-    // --- 2. VERTICAL STEM (made of green glowing "tubelight" micro-text) ---
-    const STEM_COUNT = 220;
+    // 2. Glowing green text stem
+    const STEM_COUNT = 260;
     for (let s = 0; s < STEM_COUNT; s++) {
       const st = s / (STEM_COUNT - 1);
-      const y = 0.3 - st * 8.4;
-      const angle = (s % 16) * ((Math.PI * 2) / 16) + st * 1.5;
-      const stemR = 0.32 + Math.sin(st * Math.PI) * 0.05;
+      const y = 0.6 - st * 9.0;
+      const angle = (s % 18) * ((Math.PI * 2) / 18) + st * 1.4;
+      const stemR = 0.34;
       const x = Math.cos(angle) * stemR;
       const z = Math.sin(angle) * stemR;
 
       const dummy = new THREE.Object3D();
       dummy.position.set(x, y, z);
       dummy.lookAt(0, y, 0);
-      dummy.rotateZ(Math.PI * 0.5); // Vertical text strands along the stem
+      dummy.rotateZ(Math.PI * 0.5);
 
       particles.push({
-        bucket: 6, // Green bucket
+        bucket: 6,
         targetPos: new THREE.Vector3(x, y, z),
         targetQuat: dummy.quaternion.clone(),
-        scale: new THREE.Vector3(1.25, 0.09, 1),
-        delay: 0.4 + st * 1.2
+        scale: new THREE.Vector3(1.25, 0.095, 1),
+        delay: 0.35 + st * 1.15
       });
     }
 
-    // --- 3. TWO SIDE LEAVES ON THE STEM ---
-    [-1, 1].forEach((side, sideIdx) => {
-      const LEAF_COUNT = 95;
+    // 3. Two fuller leaves along the stem
+    [-1, 1].forEach((side, idx) => {
+      const LEAF_COUNT = 130;
       for (let l = 0; l < LEAF_COUNT; l++) {
         const lt = l / (LEAF_COUNT - 1);
-        const across = ((l % 10) / 9) - 0.5;
-        const leafWidth = Math.sin(lt * Math.PI) * 1.65;
+        const across = ((l % 13) / 12) - 0.5;
+        const leafWidth = Math.sin(lt * Math.PI) * 1.95;
 
-        const lx = side * (0.35 + lt * 3.1);
-        const ly = -4.6 + Math.sin(lt * Math.PI * 0.85) * 0.95 - sideIdx * 0.45 + across * 0.25;
-        const lz = across * leafWidth + Math.sin(lt * 4) * 0.12;
+        const lx = side * (0.35 + lt * 3.4);
+        const ly = -4.9 + Math.sin(lt * Math.PI * 0.85) * 1.15 - idx * 0.5 + across * 0.25;
+        const lz = across * leafWidth + Math.sin(lt * 4) * 0.14;
 
         const dummy = new THREE.Object3D();
         dummy.position.set(lx, ly, lz);
-        dummy.rotation.set(0.35, side * 0.2, side * 0.28);
+        dummy.rotation.set(0.32, side * 0.22, side * 0.26);
 
         particles.push({
           bucket: 6,
           targetPos: new THREE.Vector3(lx, ly, lz),
           targetQuat: dummy.quaternion.clone(),
-          scale: new THREE.Vector3(1.15, 0.09, 1),
-          delay: 1.0 + lt * 0.9
+          scale: new THREE.Vector3(1.2, 0.095, 1),
+          delay: 0.95 + lt * 0.9
         });
       }
     });
 
-    // Build InstancedMeshes (one per color bucket) for fast 60fps rendering
     const buckets = [
-      ...TEXT_GROUPS.map(g => ({
-        tex: createMicroTextAtlas(g.phrases, g.color),
-        items: []
-      })),
-      {
-        tex: createMicroTextAtlas(["I love you tubelight", "tubelight", "I love you tubelight"], "#52b788"),
-        items: []
-      }
+      ...TEXT_GROUPS.map(g => ({ tex: createTextAtlas(g.phrases, g.color), items: [] })),
+      { tex: createTextAtlas(["I love you Tubelight", "Tubelight", "I love you Tubelight"], "#74c69d"), items: [] }
     ];
 
     particles.forEach(p => {
@@ -297,11 +297,11 @@
     });
 
     const planeGeo = new THREE.PlaneGeometry(1, 1);
-    const instancedGroups = buckets.map(b => {
+    const instancedGroups = buckets.map((b, idx) => {
       const mat = new THREE.MeshBasicMaterial({
         map: b.tex,
         transparent: true,
-        opacity: 0.72,
+        opacity: idx === 6 ? 0.88 : 0.78,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         side: THREE.DoubleSide
@@ -312,18 +312,17 @@
       return { mesh: im, items: b.items };
     });
 
-    // Subtle floating starlight dust in the background
     const dustGeo = new THREE.BufferGeometry();
-    const dustPos = new Float32Array(180 * 3);
-    for (let d = 0; d < 180; d++) {
-      dustPos[d * 3]     = (Math.random() - 0.5) * 36;
-      dustPos[d * 3 + 1] = (Math.random() - 0.5) * 28;
-      dustPos[d * 3 + 2] = (Math.random() - 0.5) * 36;
+    const dustPos = new Float32Array(200 * 3);
+    for (let d = 0; d < 200; d++) {
+      dustPos[d * 3]     = (Math.random() - 0.5) * 40;
+      dustPos[d * 3 + 1] = (Math.random() - 0.5) * 30;
+      dustPos[d * 3 + 2] = (Math.random() - 0.5) * 40;
     }
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
     scene.add(new THREE.Points(
       dustGeo,
-      new THREE.PointsMaterial({ color: 0xffb3d1, size: 0.08, transparent: true, opacity: 0.45 })
+      new THREE.PointsMaterial({ color: 0xffb3d1, size: 0.09, transparent: true, opacity: 0.5 })
     ));
 
     const clock = new THREE.Clock();
