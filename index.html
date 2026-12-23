@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Tubelight</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #07010a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+        }
+        #hint {
+            position: absolute;
+            bottom: 24px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 182, 193, 0.75);
+            font-size: 13px;
+            letter-spacing: 1px;
+            pointer-events: none;
+            animation: fadeOut 6s forwards;
+            animation-delay: 4s;
+        }
+        @keyframes fadeOut {
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="hint">Drag to rotate • Pinch to zoom in on the petals</div>
+
+    <!-- Import Three.js and OrbitControls -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // 1. Setup Scene, Camera & Renderer
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x07010a, 0.018);
+
+        const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 14, 24);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.body.appendChild(renderer.domElement);
+
+        // 2. Touch & Mouse Controls (Rotate + Zoom)
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 4;
+        controls.maxDistance = 45;
+
+        // 3. "I love you tubelight" in multiple languages
+        const phrases = [
+            "I love you tubelight",          // English
+            "Ami tomake bhalobashi tubelight", // Bengali
+            "Main tumse pyaar karta hoon tubelight", // Hindi
+            "Te amo tubelight",              // Spanish
+            "Je t'aime tubelight",           // French
+            "Ti amo tubelight",              // Italian
+            "Ich liebe dich tubelight",      // German
+            "Eu te amo tubelight",           // Portuguese
+            "Saranghae tubelight",           // Korean
+            "Aishiteru tubelight",           // Japanese
+            "Wo ai ni tubelight",            // Mandarin
+            "Ya lyublyu tebya tubelight",    // Russian
+            "Ana behibek tubelight",         // Arabic
+            "Seni seviyorum tubelight",      // Turkish
+            "Ik hou van jou tubelight",      // Dutch
+            "Jag älskar dig tubelight",      // Swedish
+            "S'agapo tubelight",             // Greek
+            "Mahal kita tubelight",          // Tagalog
+            "Anh yêu em tubelight",          // Vietnamese
+            "Aku cinta kamu tubelight",      // Indonesian
+            "Ngiyakuthanda tubelight",       // Zulu
+            "Nakupenda tubelight"            // Swahili
+        ];
+
+        // 4. Create High-Res Text Textures
+        function createTextTexture(text, color) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 512;
+            canvas.height = 64;
+
+            ctx.font = 'bold 26px "Segoe UI", Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Soft glow effect
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        const roseColors = ['#ff1e56', '#ff4d6d', '#ff758f', '#c9184a', '#ff8fa3'];
+        const materials = phrases.map((phrase, index) => {
+            const color = roseColors[index % roseColors.length];
+            const map = createTextTexture(phrase, color);
+            return new THREE.SpriteMaterial({
+                map: map,
+                transparent: true,
+                opacity: 0.92,
+                depthWrite: false
+            });
+        });
+
+        // 5. Build the 3D Rose Geometry
+        const roseGroup = new THREE.Group();
+        scene.add(roseGroup);
+
+        const particles = [];
+        const totalPoints = 420; // Number of text ribbons
+
+        for (let i = 0; i < totalPoints; i++) {
+            const t = i / totalPoints;
+            
+            // Mathematical Rose Curve (Rhodonea) in 3D space
+            const angle = i * 0.42; 
+            const petalWave = Math.sin(angle * 2.5) * 0.35 + 1;
+            const radius = (Math.pow(t, 0.75) * 9.5) * petalWave;
+            
+            // Cup shape height
+            const targetX = Math.cos(angle) * radius;
+            const targetZ = Math.sin(angle) * radius;
+            const targetY = (Math.pow(t, 1.6) * 8.5) - (Math.sin(angle * 5) * 0.6 * t) - 3;
+
+            const sprite = new THREE.Sprite(materials[i % materials.length]);
+            
+            // Scale text slightly larger on outer petals
+            const scale = 2.4 + (t * 1.4);
+            sprite.scale.set(scale, scale * 0.125, 1);
+
+            // Start positions (scattered wide for the initial swirl-in animation)
+            const startRadius = 35 + Math.random() * 25;
+            const startAngle = angle + (Math.random() * Math.PI * 2);
+            sprite.position.set(
+                Math.cos(startAngle) * startRadius,
+                (Math.random() - 0.5) * 30,
+                Math.sin(startAngle) * startRadius
+            );
+
+            roseGroup.add(sprite);
+            particles.push({
+                mesh: sprite,
+                target: new THREE.Vector3(targetX, targetY, targetZ),
+                delay: t * 1.8 // Inner petals form first, outer petals swirl in after
+            });
+        }
+
+        // Add a subtle glowing stem
+        const stemCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, -2.5, 0),
+            new THREE.Vector3(0.4, -7, 0.3),
+            new THREE.Vector3(-0.3, -12, -0.2),
+            new THREE.Vector3(0.2, -18, 0)
+        ]);
+        const stemGeo = new THREE.TubeGeometry(stemCurve, 24, 0.12, 8, false);
+        const stemMat = new THREE.MeshBasicMaterial({ color: 0x1b4332, transparent: true, opacity: 0.7 });
+        const stem = new THREE.Mesh(stemGeo, stemMat);
+        roseGroup.add(stem);
+
+        // 6. Animation Loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            // Smoothly swirl particles into rose formation
+            particles.forEach((p) => {
+                if (elapsedTime > p.delay) {
+                    p.mesh.position.lerp(p.target, 0.035);
+                }
+            });
+
+            // Gentle continuous rotation
+            roseGroup.rotation.y = elapsedTime * 0.18;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // 7. Handle Screen Resize / Phone Orientation Flip
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
