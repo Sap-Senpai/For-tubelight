@@ -1,380 +1,313 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>For My Tubelight</title>
-    <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            background: radial-gradient(circle at center, #14020a 0%, #050004 100%);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            touch-action: none;
-        }
-        canvas {
-            display: block;
-        }
-        #hint {
-            position: absolute;
-            bottom: 28px;
-            width: 100%;
-            text-align: center;
-            color: rgba(255, 170, 190, 0.8);
-            font-size: 13px;
-            letter-spacing: 1.5px;
-            font-weight: 300;
-            pointer-events: none;
-            animation: pulseFade 6s ease-in-out infinite;
-            text-shadow: 0 0 10px rgba(255, 30, 80, 0.5);
-        }
-        @keyframes pulseFade {
-            0%, 100% { opacity: 0.8; }
-            50% { opacity: 0.4; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Tubelight</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #240511 0%, #090106 70%, #040002 100%);
+      touch-action: none;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    canvas { display: block; }
+    #ui {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 14px;
+      box-sizing: border-box;
+    }
+    #title {
+      color: rgba(255, 205, 220, 0.9);
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 14px rgba(255, 30, 90, 0.65);
+    }
+    #hint {
+      color: rgba(255, 190, 208, 0.78);
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      background: rgba(15, 2, 8, 0.55);
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 120, 155, 0.25);
+    }
+  </style>
 </head>
 <body>
-    <div id="hint">Drag to rotate • Pinch to zoom into the petals</div>
+  <div id="ui">
+    <div id="title">I Love You Tubelight</div>
+    <div id="hint">Drag to rotate · Pinch to zoom into the text</div>
+  </div>
 
-    <!-- Import Three.js and OrbitControls -->
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-            }
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 8.5, 15.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 28;
+    controls.target.set(0, 1.2, 0);
+
+    // Soft lighting so curved petals have dark creases and bright ridges
+    scene.add(new THREE.AmbientLight(0xffb3c6, 1.15));
+    const keyLight = new THREE.DirectionalLight(0xffe5ec, 1.35);
+    keyLight.position.set(6, 14, 10);
+    scene.add(keyLight);
+    const rimLight = new THREE.PointLight(0xff1e56, 12, 35);
+    rimLight.position.set(-7, 5, -7);
+    scene.add(rimLight);
+
+    const PHRASES = [
+      "I love you tubelight",
+      "Ami tomake bhalobashi tubelight",
+      "Main tumse pyaar karta hoon tubelight",
+      "Te amo tubelight",
+      "Je t'aime tubelight",
+      "Ti amo tubelight",
+      "Ich liebe dich tubelight",
+      "Eu te amo tubelight",
+      "Saranghae tubelight",
+      "Aishiteru tubelight",
+      "Wo ai ni tubelight",
+      "Ya lyublyu tebya tubelight",
+      "Ana behibek tubelight",
+      "Seni seviyorum tubelight",
+      "Mahal kita tubelight",
+      "Anh yeu em tubelight"
+    ];
+
+    const PETAL_THEMES = [
+      { bgTop: '#4a0012', bgBot: '#1b0006', text: '#ffe5ec', glow: '#ff1e56' },
+      { bgTop: '#78001e', bgBot: '#29000a', text: '#fff0f3', glow: '#ff4d6d' },
+      { bgTop: '#9e002b', bgBot: '#3b0012', text: '#ffd6e0', glow: '#ff758f' },
+      { bgTop: '#c9184a', bgBot: '#590d22', text: '#ffffff', glow: '#ff8fa3' }
+    ];
+
+    function makePetalTexture(phrase, theme) {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      // Rich rose-petal gradient (darker at base, brighter near rim)
+      const grad = ctx.createLinearGradient(0, c.height, 0, 0);
+      grad.addColorStop(0, theme.bgBot);
+      grad.addColorStop(0.55, theme.bgTop);
+      grad.addColorStop(1, theme.glow);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Subtle petal veins
+      ctx.strokeStyle = 'rgba(255, 190, 210, 0.14)';
+      ctx.lineWidth = 2;
+      for (let v = 1; v < 12; v++) {
+        const x = (v / 12) * c.width;
+        ctx.beginPath();
+        ctx.moveTo(c.width * 0.5, c.height);
+        ctx.quadraticCurveTo(x, c.height * 0.5, x, 0);
+        ctx.stroke();
+      }
+
+      // Repeated rows of readable love text across the petal
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 6;
+
+      const rows = [
+        { y: 110, size: 34, alpha: 0.95 },
+        { y: 225, size: 38, alpha: 1.0 },
+        { y: 340, size: 32, alpha: 0.88 },
+        { y: 435, size: 26, alpha: 0.75 }
+      ];
+
+      rows.forEach((r, idx) => {
+        ctx.font = `italic bold ${r.size}px Georgia, serif`;
+        ctx.fillStyle = theme.text;
+        ctx.globalAlpha = r.alpha;
+        const text = idx % 2 === 0 ? phrase : `♥ ${phrase} ♥`;
+        ctx.fillText(text, c.width / 2, r.y);
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Build a genuinely cupped, rounded rose-petal geometry
+    function createCuppedPetalGeometry(width, height, cupDepth, flare) {
+      const segX = 18;
+      const segY = 14;
+      const geo = new THREE.PlaneGeometry(width, height, segX, segY);
+      const pos = geo.attributes.position;
+
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+
+        const u = (x / width) + 0.5;          // 0..1 across width
+        const v = (y / height) + 0.5;         // 0..1 from bottom base to top lip
+
+        // Taper bottom like a real rose petal, round the top lip
+        const widthProfile = Math.sin(Math.pow(v, 0.65) * Math.PI * 0.88 + 0.18);
+        const newX = (u - 0.5) * width * Math.max(0.22, widthProfile);
+
+        // Concave cup across X + outward roll at the top lip
+        const arch = Math.sin(u * Math.PI);
+        const lipCurl = Math.pow(v, 2.4) * flare;
+        const newZ = arch * cupDepth - lipCurl;
+
+        pos.setXYZ(i, newX, y, newZ);
+      }
+
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const textures = PHRASES.map((phrase, i) =>
+      makePetalTexture(phrase, PETAL_THEMES[i % PETAL_THEMES.length])
+    );
+
+    const rose = new THREE.Group();
+    scene.add(rose);
+
+    // Fibonacci spiral of overlapping petals = recognizable rose silhouette
+    const TOTAL_PETALS = 88;
+    const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+    const petals = [];
+
+    for (let i = 0; i < TOTAL_PETALS; i++) {
+      const t = i / (TOTAL_PETALS - 1); // 0 = inner bud, 1 = outer bloom
+      const theta = i * GOLDEN_ANGLE;
+
+      // Radius grows smoothly from tight bud to wide rose head
+      const radius = 0.35 + Math.pow(t, 0.72) * 5.2;
+
+      // Height forms a rose dome (slightly dipped center, full shoulders, gentle outer drop)
+      const targetY = 2.6 * Math.sin(Math.pow(t, 0.65) * Math.PI * 0.72) - Math.pow(t, 2.2) * 1.6;
+
+      const width = 1.55 + t * 3.8;
+      const height = 1.9 + t * 3.4;
+      const cupDepth = 0.45 + t * 1.15;
+      const flare = 0.35 + t * 1.25;
+
+      const geo = createCuppedPetalGeometry(width, height, cupDepth, flare);
+      const mat = new THREE.MeshStandardMaterial({
+        map: textures[i % textures.length],
+        roughness: 0.55,
+        metalness: 0.05,
+        side: THREE.DoubleSide
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = i;
+
+      // Target position & rotation
+      const targetPos = new THREE.Vector3(
+        Math.cos(theta) * radius,
+        targetY,
+        Math.sin(theta) * radius
+      );
+
+      const dummy = new THREE.Object3D();
+      dummy.position.copy(targetPos);
+      dummy.lookAt(0, targetY + 0.6, 0);
+      dummy.rotateY(Math.PI); // face outward so text is readable from outside
+      // Inner petals stand upright; outer petals lean open
+      dummy.rotateX(-(0.25 + t * 1.05));
+      const targetQuat = dummy.quaternion.clone();
+
+      // Start scattered in a swirling ring for the entrance animation
+      const startAngle = theta + 3.2;
+      const startRadius = 15 + (i % 7) * 1.6;
+      mesh.position.set(
+        Math.cos(startAngle) * startRadius,
+        (t - 0.5) * 10 - 3,
+        Math.sin(startAngle) * startRadius
+      );
+      mesh.quaternion.copy(targetQuat);
+
+      rose.add(mesh);
+      petals.push({
+        mesh,
+        targetPos,
+        targetQuat,
+        delay: t * 1.6
+      });
+    }
+
+    // Green stem & sepals underneath
+    const stemCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -1.6, 0),
+      new THREE.Vector3(0.25, -4.5, 0.15),
+      new THREE.Vector3(-0.2, -7.8, -0.15),
+      new THREE.Vector3(0.1, -11.5, 0)
+    ]);
+    const stem = new THREE.Mesh(
+      new THREE.TubeGeometry(stemCurve, 24, 0.18, 10, false),
+      new THREE.MeshStandardMaterial({ color: 0x1f5c2e, roughness: 0.75 })
+    );
+    rose.add(stem);
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
+        if (elapsed > p.delay) {
+          p.mesh.position.lerp(p.targetPos, 0.055);
+          p.mesh.quaternion.slerp(p.targetQuat, 0.055);
         }
-    </script>
+      }
 
-    <script type="module">
-        import * as THREE from 'three';
-        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      rose.rotation.y = elapsed * 0.22;
+      controls.update();
+      renderer.render(scene, camera);
+    }
 
-        // 1. Scene, Camera & High-Quality Renderer
-        const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x050004, 0.015);
+    animate();
 
-        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(0, 16, 26);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.25;
-        document.body.appendChild(renderer.domElement);
-
-        // Lights for rich 3D shading on the petals
-        const ambientLight = new THREE.AmbientLight(0x22050e, 1.5);
-        scene.add(ambientLight);
-
-        const pointLight1 = new THREE.PointLight(0xff2255, 6, 40);
-        pointLight1.position.set(5, 15, 5);
-        scene.add(pointLight1);
-
-        const pointLight2 = new THREE.PointLight(0xff66aa, 4, 30);
-        pointLight2.position.set(-5, 8, -5);
-        scene.add(pointLight2);
-
-        const topLight = new THREE.DirectionalLight(0xff88aa, 2);
-        topLight.position.set(0, 20, 10);
-        scene.add(topLight);
-
-        // Controls
-        const controls = new OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.05;
-        controls.minDistance = 5;
-        controls.maxDistance = 40;
-        controls.target.set(0, 0, 0);
-
-        // 2. Multilingual "I love you tubelight" Phrases
-        const phrases = [
-            "I love you tubelight",          // English
-            "Ami tomake bhalobashi tubelight", // Bengali
-            "Main tumse pyaar karta hoon tubelight", // Hindi
-            "Te amo tubelight",              // Spanish
-            "Je t'aime tubelight",           // French
-            "Ti amo tubelight",              // Italian
-            "Ich liebe dich tubelight",      // German
-            "Eu te amo tubelight",           // Portuguese
-            "Saranghae tubelight",           // Korean
-            "Aishiteru tubelight",           // Japanese
-            "Wo ai ni tubelight",            // Mandarin
-            "Ya lyublyu tebya tubelight",    // Russian
-            "Ana behibek tubelight",         // Arabic
-            "Seni seviyorum tubelight",      // Turkish
-            "Ik hou van jou tubelight",      // Dutch
-            "Jag älskar dig tubelight",      // Swedish
-            "S'agapo tubelight",             // Greek
-            "Mahal kita tubelight",          // Tagalog
-            "Anh yêu em tubelight",          // Vietnamese
-            "Aku cinta kamu tubelight",      // Indonesian
-            "Ngiyakuthanda tubelight",       // Zulu
-            "Nakupenda tubelight",           // Swahili
-            "Taim i' ngra leat tubelight",   // Irish
-            "Volim te tubelight"             // Croatian
-        ];
-
-        // 3. Texture Generator for Text Ribbons
-        function createTextTexture(text, baseColor) {
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            canvas.width = 1024;
-            canvas.height = 128;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // Glowing background aura
-            const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
-            grad.addColorStop(0, 'rgba(0,0,0,0)');
-            grad.addColorStop(0.3, baseColor + '1a');
-            grad.addColorStop(0.5, baseColor + '33');
-            grad.addColorStop(0.7, baseColor + '1a');
-            grad.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 10, canvas.width, canvas.height - 20);
-
-            // Sharp, elegant text styling
-            ctx.font = 'bold 44px "Georgia", "Times New Roman", serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            
-            ctx.shadowColor = baseColor;
-            ctx.shadowBlur = 18;
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
-
-            // Subtle gold/rose border highlight
-            ctx.shadowBlur = 4;
-            ctx.fillStyle = '#ffe3ec';
-            ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
-
-            const texture = new THREE.CanvasTexture(canvas);
-            texture.needsUpdate = true;
-            return texture;
-        }
-
-        // Deep velvet red to blushing rose gold palette
-        const palette = [
-            '#4a000d', // Deep Velvet Core
-            '#800016', // Rich Wine Crimson
-            '#b7094c', // Royal Rose Ruby
-            '#a01a58', // Deep Magenta Rose
-            '#c9184a', // Vivid Rose
-            '#ff4d6d', // Bright Coral Rose
-            '#ff758f', // Soft Pink Blush
-            '#ff8fa3', // Glowing Petal Edge
-            '#ffb3c1'  // Delicate Rose Petal Tip
-        ];
-
-        const textMaterials = phrases.map((phrase, i) => {
-            const col = palette[i % palette.length];
-            const map = createTextTexture(phrase, col);
-            return new THREE.MeshBasicMaterial({
-                map: map,
-                transparent: true,
-                opacity: 0.95,
-                side: THREE.DoubleSide,
-                depthWrite: false,
-                blending: THREE.AdditiveBlending
-            });
-        });
-
-        // 4. Create the Rose Group
-        const roseGroup = new THREE.Group();
-        scene.add(roseGroup);
-
-        const ribbonData = [];
-        const TOTAL_TEXTS = 950; // Dense text count
-
-        // Mathematical Rose Formula modeling real botanical layers
-        for (let i = 0; i < TOTAL_TEXTS; i++) {
-            const t = i / TOTAL_TEXTS; // 0 to 1 from center/bud to outer bloom
-            
-            // Tight Golden-Ratio spiral (Fermat's spiral / Phyllotaxis)
-            const phi = i * 137.5 * (Math.PI / 180); 
-            
-            // Real rose shape growth curve
-            const radius = Math.pow(t, 0.6) * 11.5 + 0.15;
-            
-            // Petal wavy pattern (5-fold rose petal geometry)
-            const waveFreq = 5.0;
-            const petalWave = 1.0 + 0.22 * Math.sin(phi * waveFreq - t * 4);
-            const rScaled = radius * petalWave;
-
-            // Target 3D coordinates forming an authentic cup/bowl rose bloom
-            const targetX = Math.cos(phi) * rScaled;
-            const targetZ = Math.sin(phi) * rScaled;
-            
-            // Central bud is deep, intermediate petals rise, outer petals flare out
-            let targetY = (Math.pow(t, 1.4) * 5.0) - 2.0;
-            if (t < 0.25) {
-                targetY -= Math.pow(1.0 - (t / 0.25), 1.5) * 1.8; // Deep inner bud
-            } else if (t > 0.75) {
-                targetY += Math.sin((t - 0.75) * Math.PI) * 1.5; // Flaring outer petals
-            }
-
-            // Create curved 3D strip for each text phrase
-            const ribbonWidth = 1.6 + t * 2.2;
-            const ribbonHeight = 0.24 + t * 0.35;
-            const geom = new THREE.PlaneGeometry(ribbonWidth, ribbonHeight, 8, 1);
-            
-            const mat = textMaterials[i % textMaterials.length];
-            const mesh = new THREE.Mesh(geom, mat);
-
-            // Start positions (wide swirling vortex for assembly effect)
-            const startAngle = phi + Math.PI * 3 + Math.random() * 2;
-            const startRadius = 30 + Math.random() * 20;
-            mesh.position.set(
-                Math.cos(startAngle) * startRadius,
-                (Math.random() - 0.5) * 15 - 5,
-                Math.sin(startAngle) * startRadius
-            );
-
-            // Orient petal toward the rose center with petal roll/tilt
-            mesh.lookAt(new THREE.Vector3(0, targetY + 1.5, 0));
-            // Curve the petals inward/outward depending on center vs rim
-            const petalTilt = -0.4 - (t * 0.9); // Bud curls tightly in; outer petals bloom outward
-            mesh.rotateX(petalTilt);
-
-            roseGroup.add(mesh);
-
-            // Save target transforms for lerp animation
-            const targetRot = mesh.quaternion.clone();
-            
-            ribbonData.push({
-                mesh: mesh,
-                targetPos: new THREE.Vector3(targetX, targetY, targetZ),
-                targetRot: targetRot,
-                delay: Math.pow(t, 0.7) * 2.4, // Inner petals form first, blooming outwards
-                speed: 0.025 + Math.random() * 0.012
-            });
-        }
-
-        // 5. Add Botanical Stem & Glowing Leaves
-        const stemCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(0, -2.5, 0),
-            new THREE.Vector3(0.2, -6, 0.1),
-            new THREE.Vector3(-0.4, -10, -0.3),
-            new THREE.Vector3(0.1, -15, 0)
-        ]);
-        const stemGeo = new THREE.TubeGeometry(stemCurve, 32, 0.16, 8, false);
-        const stemMat = new THREE.MeshStandardMaterial({
-            color: 0x143c1c,
-            roughness: 0.8,
-            metalness: 0.1,
-            emissive: 0x081a0c
-        });
-        const stem = new THREE.Mesh(stemGeo, stemMat);
-        roseGroup.add(stem);
-
-        // Glowing leaf structures under rose
-        for (let j = 0; j < 5; j++) {
-            const leafAngle = (j / 5) * Math.PI * 2;
-            const leafGeo = new THREE.ConeGeometry(1.2, 3.8, 4);
-            const leafMat = new THREE.MeshStandardMaterial({
-                color: 0x1a4d25,
-                emissive: 0x0b2410,
-                roughness: 0.7
-            });
-            const leaf = new THREE.Mesh(leafGeo, leafMat);
-            leaf.position.set(Math.cos(leafAngle) * 2.5, -2.8, Math.sin(leafAngle) * 2.5);
-            leaf.rotation.set(0.6, leafAngle, -0.7);
-            roseGroup.add(leaf);
-        }
-
-        // 6. Floating Sparkles / Golden Ember Dust
-        const particleCount = 280;
-        const particleGeo = new THREE.BufferGeometry();
-        const positions = new Float32Array(particleCount * 3);
-        const speeds = [];
-
-        for (let k = 0; k < particleCount; k++) {
-            const angle = Math.random() * Math.PI * 2;
-            const r = Math.random() * 14;
-            const y = (Math.random() - 0.3) * 12;
-            positions[k * 3] = Math.cos(angle) * r;
-            positions[k * 3 + 1] = y;
-            positions[k * 3 + 2] = Math.sin(angle) * r;
-            speeds.push({
-                x: (Math.random() - 0.5) * 0.02,
-                y: 0.015 + Math.random() * 0.02,
-                z: (Math.random() - 0.5) * 0.02,
-                amp: 0.5 + Math.random() * 1.5,
-                freq: 1 + Math.random() * 2
-            });
-        }
-
-        particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const pTexture = new THREE.CanvasTexture((() => {
-            const c = document.createElement('canvas');
-            c.width = 16; c.height = 16;
-            const ctx = c.getContext('2d');
-            const g = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
-            g.addColorStop(0, 'rgba(255, 180, 210, 1)');
-            g.addColorStop(0.3, 'rgba(255, 60, 110, 0.7)');
-            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = g; ctx.fillRect(0, 0, 16, 16);
-            return c;
-        })());
-
-        const pMat = new THREE.PointsMaterial({
-            size: 0.32,
-            map: pTexture,
-            transparent: true,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false
-        });
-        const sparkles = new THREE.Points(particleGeo, pMat);
-        scene.add(sparkles);
-
-        // 7. Animation Loop
-        const clock = new THREE.Clock();
-
-        function animate() {
-            requestAnimationFrame(animate);
-            const time = clock.getElapsedTime();
-
-            // Assemble into dense rose petals smoothly over time
-            ribbonData.forEach((p) => {
-                if (time > p.delay) {
-                    p.mesh.position.lerp(p.targetPos, p.speed);
-                    p.mesh.quaternion.slerp(p.targetRot, p.speed);
-                }
-            });
-
-            // Smooth gentle rotation
-            roseGroup.rotation.y = time * 0.12;
-            roseGroup.rotation.x = Math.sin(time * 0.2) * 0.04;
-
-            // Sparkle animations
-            const posArr = sparkles.geometry.attributes.position.array;
-            for (let k = 0; k < particleCount; k++) {
-                posArr[k * 3 + 1] += speeds[k].y;
-                posArr[k * 3] += Math.sin(time * speeds[k].freq) * 0.005;
-                posArr[k * 3 + 2] += Math.cos(time * speeds[k].freq) * 0.005;
-
-                // Reset sparkles when drifting out of range
-                if (posArr[k * 3 + 1] > 14) {
-                    posArr[k * 3 + 1] = -5;
-                }
-            }
-            sparkles.geometry.attributes.position.needsUpdate = true;
-
-            controls.update();
-            renderer.render(scene, camera);
-        }
-
-        animate();
-
-        // Handle Resizing
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-    </script>
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
 </body>
 </html>
