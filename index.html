@@ -91,7 +91,7 @@
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 320);
-    camera.position.set(0, 5.2, 23.5);
+    camera.position.set(0, 7.8, 22.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -104,56 +104,117 @@
     controls.dampingFactor = 0.06;
     controls.minDistance = 1.8;
     controls.maxDistance = 62.0;
-    controls.target.set(0, -1.4, 0);
+    controls.target.set(0, -1.2, 0);
 
-    // 110 languages saying "I love you Tubelight" (transliterated for crisp mobile rendering)
+    // "I love you Tubelight" with Tubelight written in native scripts + world languages
     const PHRASES = [
-      "I love you Tubelight", "Ami tomake bhalobashi Tubelight", "Main tumse pyaar karta hoon Tubelight",
-      "Te amo Tubelight", "Je t'aime Tubelight", "Ti amo Tubelight", "Ich liebe dich Tubelight",
-      "Eu te amo Tubelight", "Saranghae Tubelight", "Aishiteru Tubelight", "Wo ai ni Tubelight",
-      "Ya lyublyu tebya Tubelight", "Ana behibek Tubelight", "Seni seviyorum Tubelight",
-      "Ik hou van jou Tubelight", "Jag alskar dig Tubelight", "Jeg elsker deg Tubelight",
-      "Rakastan sinua Tubelight", "Kocham cie Tubelight", "Miluji te Tubelight", "Lubim ta Tubelight",
-      "Szeretlek Tubelight", "Te iubesc Tubelight", "Obicham te Tubelight", "Volim te Tubelight",
-      "Te dua Tubelight", "Es tevi milu Tubelight", "As tave myliu Tubelight", "Ma armastan sind Tubelight",
-      "S'agapo Tubelight", "Mahal kita Tubelight", "Aku cinta kamu Tubelight", "Anh yeu em Tubelight",
-      "Chan rak khun Tubelight", "Khop khun rak Tubelight", "Ngiyakuthanda Tubelight",
-      "Nakupenda Tubelight", "Aime mwen Tubelight", "Mwen renmen ou Tubelight", "Ndinokuda Tubelight",
-      "Ke a go rata Tubelight", "Ndiyakufuna Tubelight", "Men seni suiem Tubelight",
-      "Men seni jaksy koremin Tubelight", "Men seni suyom Tubelight", "Seni suyam Tubelight",
-      "Men seni suiamyn Tubelight", "Biaah de gaa Tubelight", "Mainu tuhade naal pyaar hai Tubelight",
-      "Hu hu vhala chhu Tubelight", "Mi tujhyavar prem karto Tubelight", "Naan unnai kathalikiren Tubelight",
-      "Nenu ninnu premisthunnanu Tubelight", "Njan ninne snehikkunnu Tubelight", "Naanu ninnannu preethisuthene Tubelight",
-      "Mi tula prem karto Tubelight", "Tumi amar bhalobasha Tubelight", "Ma yaah chaahinchhu Tubelight",
-      "Ma timilai maya garchhu Tubelight", "Mama khori Tubelight", "Aroha nui Tubelight",
-      "Aloha au ia oe Tubelight", "Ia ora na Tubelight", "Taim i' ngra leat Tubelight",
-      "Rwy'n dy garu di Tubelight", "Tha gradh agam ort Tubelight", "Ek het jou lief Tubelight",
-      "Ti vogghiu beni Tubelight", "Maite zaitut Tubelight", "Estimo Tubelight", "Quierote Tubelight",
-      "Wa'al'ta Tubelight", "Nga mihi aroha Tubelight", "Ina sonki Tubelight", "Ina kaunarka Tubelight",
-      "Ngiyakuthanda kakhulu Tubelight", "Ndiyakuthanda Tubelight", "Ke a o rata Tubelight",
-      "Ndimakukonda Tubelight", "Ndinokuda chaizvo Tubelight", "Mina tanda wena Tubelight",
-      "Emi feran re Tubelight", "A na m hu gi Tubelight", "Ana bhebbak Tubelight", "Bhebbak Tubelight",
-      "Bahibak Tubelight", "Ani ohevet otkha Tubelight", "Ani ohev otakh Tubelight",
-      "Doostet daram Tubelight", "Man asheghetam Tubelight", "Seni soyaman Tubelight",
-      "Mi amor Tubelight", "Te quero mucho Tubelight", "Je t'adore Tubelight", "Ti voglio bene Tubelight",
-      "Kimi ga suki da Tubelight", "Suki da yo Tubelight", "Saranghanda Tubelight",
-      "Wo hen ai ni Tubelight", "Ai ni Tubelight", "Ko ahau ki a koe Tubelight",
-      "Tena koe Tubelight", "Ofa atu Tubelight", "Te aroha Tubelight", "Aroha Tubelight",
-      "Koro Tubelight", "Ayor Tubelight", "Caring for you Tubelight", "Always Tubelight"
+      "I love you Tubelight",
+      "আমি তোমায় ভালোবাসি টিউবলাইট",
+      "मैं तुमसे प्यार करता हूँ ट्यूबलाइट",
+      "사랑해 튜브라이트",
+      "愛してる チューブライト",
+      "我爱你 灯管",
+      "Я люблю тебя Тьюблайт",
+      "أحبك تيوبلايت",
+      "நான் உன்னை காதலிக்கிறேன் டியூப்லைட்",
+      "నేను నిన్ను ప్రేమిస్తున్నాను ట్యూబ్‌లైట్",
+      "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു ട്യൂബ്‌ലൈറ്റ്",
+      "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಟ್ಯೂಬ್‌ಲೈಟ್",
+      "હું તને પ્રેમ કરું છું ટ્યુબલાઇટ",
+      "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਟਿਊਬਲਾਈਟ",
+      "मी तुझ्यावर प्रेम करतो ट्यूबलाइट",
+      "ମୁଁ ତୁମକୁ ଭଲପାଏ ଟ୍ୟୁବ୍‌ଲାଇଟ୍",
+      "মই তোমাক ভাল পাওঁ টিউবলাইট",
+      "म तिमीलाई माया गर्छु ट्युबलाइट",
+      "මම ඔයාට ආදරෙයි ටියුබ්ලයිට්",
+      "ฉันรักคุณ ทิวบ์ไลท์",
+      "ຂ້ອຍຮັກເຈົ້າ ທິວໄລ",
+      "ချစ်တယ် တျုဘ်လိုက်",
+      "ខ្ញុំស្រលាញ់អ្នក ធ្យូបឡៃ",
+      "Σ' αγαπώ Τιούμπλαϊτ",
+      "אני אוהב אותך טיובלייט",
+      "دوستت دارم تیوب‌لایت",
+      "میں تم سے پیار کرتا ہوں ٹیوب لائٹ",
+      "زه تا سره مینه لرم ټیوب لایټ",
+      "მიყვარხარ ტუბლაით",
+      "Ես սիրում եմ քեզ Տյուբլայթ",
+      "እወድሻለሁ ቲዩብላይት",
+      "Би чамд хайртай Тюблайт",
+      "Мен сені жақсы көремін Тьюблайт",
+      "Мен сени сүйөм Тьюблайт",
+      "Ман туро дӯст медорам Тюблайт",
+      "Я тебе кохаю Тьюблайт",
+      "Я цябе кахаю Цьюблайт",
+      "Обичам те Тюблайт",
+      "Волим те Тјублајт",
+      "Те сакам Тјублајт",
+      "Te amo Tubelight",
+      "Je t'aime Tubelight",
+      "Ti amo Tubelight",
+      "Ich liebe dich Tubelight",
+      "Eu te amo Tubelight",
+      "Seni seviyorum Tubelight",
+      "Ik hou van jou Tubelight",
+      "Jag älskar dig Tubelight",
+      "Jeg elsker deg Tubelight",
+      "Jeg elsker dig Tubelight",
+      "Rakastan sinua Tubelight",
+      "Kocham cię Tubelight",
+      "Miluji tě Tubelight",
+      "Ľúbim ťa Tubelight",
+      "Szeretlek Tubelight",
+      "Te iubesc Tubelight",
+      "Volim te Tubelight",
+      "Te dua Tubelight",
+      "Es tevi mīlu Tubelight",
+      "Aš tave myliu Tubelight",
+      "Ma armastan sind Tubelight",
+      "Mahal kita Tubelight",
+      "Aku cinta kamu Tubelight",
+      "Saya cinta awak Tubelight",
+      "Anh yêu em Tubelight",
+      "Ngiyakuthanda Tubelight",
+      "Nakupenda Tubelight",
+      "Mwen renmen ou Tubelight",
+      "Ndinokuda Tubelight",
+      "Ke a go rata Tubelight",
+      "Ek het jou lief Tubelight",
+      "Tá grá agam duit Tubelight",
+      "Rwy'n dy garu di Tubelight",
+      "Maite zaitut Tubelight",
+      "T'estimo Tubelight",
+      "Quérote Tubelight",
+      "Aloha au iā ʻoe Tubelight",
+      "Aroha nui Tubelight",
+      "Ina sonki Tubelight",
+      "Mo nifẹ rẹ Tubelight",
+      "A na m hụ gị n'anya Tubelight",
+      "Men seni sevaman Tubelight",
+      "Səni sevirəm Tubelight",
+      "Mən səni sevirəm Tubelight",
+      "Ti voglio bene Tubelight",
+      "Je t'adore Tubelight",
+      "Te quiero Tubelight",
+      "Mi amor Tubelight",
+      "Saranghanda Tubelight",
+      "Kimi ga suki da Tubelight",
+      "Wǒ hěn ài nǐ Tubelight",
+      "Bhebbak Tubelight",
+      "Siempre contigo Tubelight"
     ];
 
     function createTextAtlas(phrases, colorHex) {
       const c = document.createElement('canvas');
-      c.width = 1024;
-      c.height = 64;
+      c.width = 2048;
+      c.height = 72;
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, c.width, c.height);
 
-      ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.font = '600 23px "Noto Sans", "Kohinoor Bangla", "Kohinoor Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = colorHex;
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = 7;
       ctx.fillStyle = colorHex;
       ctx.fillText(phrases.join('  ·  '), c.width / 2, c.height / 2);
 
@@ -168,7 +229,7 @@
       for (let i = b; i < PHRASES.length; i += BUCKET_COUNT) {
         slice.push(PHRASES[i]);
       }
-      const colors = ['#ffffff', '#ffd1e6', '#ff85b8', '#ff4794', '#ff9ec7', '#e6196b'];
+      const colors = ['#ffd6e8', '#ff9ec7', '#ff66a8', '#ff3b8d', '#e81e72', '#b81058'];
       return { phrases: slice, color: colors[b] };
     });
 
@@ -177,47 +238,45 @@
 
     const particles = [];
 
-    // 1. Rounded, multi-layered rose dome (tall spiral heart, cupped mid, drooping outer rim)
-    const RINGS = 56;
-    const PER_RING = 52;
+    // 1. Right-side-up layered rose bowl
+    const RINGS = 54;
+    const PER_RING = 48;
     for (let rIdx = 0; rIdx < RINGS; rIdx++) {
-      const u = rIdx / (RINGS - 1); // 0 = center bud, 1 = outer petals
+      const u = rIdx / (RINGS - 1);
       for (let pIdx = 0; pIdx < PER_RING; pIdx++) {
         const v = pIdx / PER_RING;
-        const theta = v * Math.PI * 2 + u * 3.1;
+        const theta = v * Math.PI * 2 + u * 2.9;
 
-        // 5-petal rose scallops + staggered overlap between layers
-        const petalWave = Math.cos(theta * 5.0 + u * 4.4);
-        const subWave = Math.sin(theta * 10.0 - u * 2.2) * 0.25;
-        const ripple = 1.0 + (0.16 * petalWave + 0.06 * subWave) * Math.pow(u, 0.55);
+        const petalWave = Math.cos(theta * 5.0 + u * 4.2);
+        const subWave = Math.sin(theta * 10.0 - u * 2.0) * 0.22;
+        const ripple = 1.0 + (0.14 * petalWave + 0.05 * subWave) * Math.pow(u, 0.5);
 
-        // Full, compact-to-broad rose head (not a wide flat saucer)
-        const radius = (0.14 + Math.pow(u, 0.86) * 4.45) * ripple;
+        const radius = (0.18 + Math.pow(u, 0.78) * 5.1) * ripple;
 
-        // True rose vertical profile:
-        // - Center rises to a tight crown
-        // - Shoulders stay plump & rounded
-        // - Outer edge arches downward around the calyx
-        const dome = 4.35 * Math.exp(-Math.pow((u - 0.18) / 0.62, 2));
-        const rimDrop = -2.25 * Math.pow(u, 2.35);
-        const scallopY = petalWave * (0.32 + u * 0.68);
-        const y = dome + rimDrop + scallopY + (Math.random() - 0.5) * 0.16;
+        const budDip = -0.95 * Math.exp(-Math.pow(u / 0.16, 2));
+        const crown = 3.1 * Math.sin(Math.pow(u, 0.62) * Math.PI * 0.78);
+        const outerEdge = -0.85 * Math.pow(Math.max(0, u - 0.72) / 0.28, 1.8);
+        const scallopY = petalWave * (0.16 + u * 0.42);
+        const y = 0.45 + budDip + crown + outerEdge + scallopY + (Math.random() - 0.5) * 0.14;
 
         const x = Math.cos(theta) * radius;
         const z = Math.sin(theta) * radius;
 
         const dummy = new THREE.Object3D();
         dummy.position.set(x, y, z);
-        dummy.lookAt(0, y + 0.8 * (1 - u), 0);
+        dummy.lookAt(0, y + 0.35, 0);
         dummy.rotateY(Math.PI * 0.5 + (Math.random() - 0.5) * 0.35);
-        dummy.rotateZ((Math.random() - 0.5) * 0.35);
+        dummy.rotateZ((Math.random() - 0.5) * 0.3);
 
-        const bucket = u < 0.22
-          ? (Math.random() < 0.6 ? 0 : 1)
-          : (2 + ((rIdx + pIdx) % 4));
+        let bucket;
+        if (u > 0.24 && u < 0.68 && Math.random() < 0.35) {
+          bucket = 0;
+        } else {
+          bucket = 1 + ((rIdx + pIdx) % 5);
+        }
 
-        const scaleW = 1.35 + u * 1.05;
-        const scaleH = 0.10 + u * 0.04;
+        const scaleW = 1.75 + u * 1.25;
+        const scaleH = 0.095 + u * 0.038;
 
         particles.push({
           bucket,
@@ -229,11 +288,11 @@
       }
     }
 
-    // 2. Glowing green text stem
+    // 2. Glowing green stem with Tubelight in multiple scripts
     const STEM_COUNT = 260;
     for (let s = 0; s < STEM_COUNT; s++) {
       const st = s / (STEM_COUNT - 1);
-      const y = 0.6 - st * 9.0;
+      const y = 0.15 - st * 8.6;
       const angle = (s % 18) * ((Math.PI * 2) / 18) + st * 1.4;
       const stemR = 0.34;
       const x = Math.cos(angle) * stemR;
@@ -248,12 +307,12 @@
         bucket: 6,
         targetPos: new THREE.Vector3(x, y, z),
         targetQuat: dummy.quaternion.clone(),
-        scale: new THREE.Vector3(1.25, 0.095, 1),
+        scale: new THREE.Vector3(1.55, 0.09, 1),
         delay: 0.35 + st * 1.15
       });
     }
 
-    // 3. Two fuller leaves along the stem
+    // 3. Two leaves along the stem
     [-1, 1].forEach((side, idx) => {
       const LEAF_COUNT = 130;
       for (let l = 0; l < LEAF_COUNT; l++) {
@@ -273,7 +332,7 @@
           bucket: 6,
           targetPos: new THREE.Vector3(lx, ly, lz),
           targetQuat: dummy.quaternion.clone(),
-          scale: new THREE.Vector3(1.2, 0.095, 1),
+          scale: new THREE.Vector3(1.45, 0.09, 1),
           delay: 0.95 + lt * 0.9
         });
       }
@@ -281,7 +340,13 @@
 
     const buckets = [
       ...TEXT_GROUPS.map(g => ({ tex: createTextAtlas(g.phrases, g.color), items: [] })),
-      { tex: createTextAtlas(["I love you Tubelight", "Tubelight", "I love you Tubelight"], "#74c69d"), items: [] }
+      {
+        tex: createTextAtlas([
+          "Tubelight", "টিউবলাইট", "ट्यूबलाइट", "튜브라이트",
+          "チューブライト", "تيوبلايت", "Тьюблайт", "டியூப்லைட்"
+        ], "#74c69d"),
+        items: []
+      }
     ];
 
     particles.forEach(p => {
@@ -301,7 +366,7 @@
       const mat = new THREE.MeshBasicMaterial({
         map: b.tex,
         transparent: true,
-        opacity: idx === 6 ? 0.88 : 0.78,
+        opacity: idx === 6 ? 0.88 : 0.72,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         side: THREE.DoubleSide
