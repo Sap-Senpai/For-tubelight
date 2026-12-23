@@ -11,9 +11,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 45%, #1d020b 0%, #060003 70%, #000000 100%);
+      background: #030002;
       touch-action: none;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     canvas { display: block; }
     #ui {
@@ -28,11 +28,11 @@
       box-sizing: border-box;
     }
     #title {
-      color: rgba(255, 198, 214, 0.88);
+      color: rgba(255, 200, 222, 0.88);
       font-size: 13px;
-      letter-spacing: 2.2px;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      text-shadow: 0 0 14px rgba(255, 30, 85, 0.8);
+      text-shadow: 0 0 12px rgba(255, 45, 120, 0.85);
     }
     #bottom-bar {
       display: flex;
@@ -42,30 +42,28 @@
       justify-content: center;
     }
     #hint {
-      color: rgba(255, 188, 206, 0.8);
+      color: rgba(255, 195, 218, 0.78);
       font-size: 12px;
-      background: rgba(12, 1, 6, 0.65);
+      background: rgba(12, 1, 6, 0.7);
       padding: 7px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 105, 148, 0.28);
+      border: 1px solid rgba(255, 100, 155, 0.25);
     }
     #replay {
       pointer-events: auto;
       appearance: none;
       -webkit-appearance: none;
-      background: rgba(38, 4, 17, 0.78);
-      color: rgba(255, 220, 232, 0.95);
-      border: 1px solid rgba(255, 120, 160, 0.48);
+      background: rgba(38, 4, 18, 0.8);
+      color: rgba(255, 225, 236, 0.95);
+      border: 1px solid rgba(255, 120, 165, 0.48);
       border-radius: 999px;
       padding: 7px 14px;
-      font-family: inherit;
       font-size: 12px;
-      letter-spacing: 0.5px;
       cursor: pointer;
     }
     #replay:active {
       transform: scale(0.95);
-      background: rgba(105, 10, 45, 0.92);
+      background: rgba(110, 12, 50, 0.95);
     }
   </style>
 </head>
@@ -73,7 +71,7 @@
   <div id="ui">
     <div id="title">I Love You Tubelight</div>
     <div id="bottom-bar">
-      <div id="hint">Drag to rotate · Pinch to zoom in</div>
+      <div id="hint">Drag to rotate · Pinch to zoom in &amp; out</div>
       <button id="replay" type="button">Replay</button>
     </div>
   </div>
@@ -92,8 +90,9 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 200);
-    camera.position.set(0, 7.6, 14.8);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 300);
+    // Start zoomed out enough to frame the full rose, stem, and leaves cleanly
+    camera.position.set(0, 4.2, 22.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -104,9 +103,9 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 2.4;
-    controls.maxDistance = 28;
-    controls.target.set(0, 0.7, 0);
+    controls.minDistance = 2.0;  // Zoom right into individual tiny phrases
+    controls.maxDistance = 58.0; // Zoom far out as requested
+    controls.target.set(0, -1.2, 0);
 
     const PHRASES = [
       "I love you tubelight",
@@ -123,155 +122,221 @@
       "Ya lyublyu tebya tubelight",
       "Ana behibek tubelight",
       "Seni seviyorum tubelight",
+      "Ik hou van jou tubelight",
+      "Jag älskar dig tubelight",
+      "S'agapo tubelight",
       "Mahal kita tubelight",
-      "Anh yêu em tubelight"
+      "Anh yêu em tubelight",
+      "Aku cinta kamu tubelight",
+      "Ngiyakuthanda tubelight",
+      "Nakupenda tubelight",
+      "Volim te tubelight",
+      "Te iubesc tubelight"
     ];
 
-    const SHADES = [
-      { fill: '#ffccd5', glow: '#9d0208' },
-      { fill: '#ff8fa3', glow: '#c9184a' },
-      { fill: '#ff4d6d', glow: '#ff0a54' },
-      { fill: '#ffb3c1', glow: '#d90429' }
-    ];
-
-    function makeTextTexture(text, fill, glow) {
+    // Pack multiple languages into crisp, high-res transparent sprite strips
+    // so 2,400+ instanced ribbons render smoothly at 60fps on a phone
+    function createMicroTextAtlas(phraseList, colorHex) {
       const c = document.createElement('canvas');
       c.width = 1024;
-      c.height = 96;
+      c.height = 64;
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, c.width, c.height);
 
-      ctx.font = 'italic bold 42px Georgia, "Times New Roman", serif';
+      ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-
-      ctx.shadowColor = glow;
-      ctx.shadowBlur = 16;
-      ctx.fillStyle = fill;
-      ctx.fillText(text, c.width / 2, c.height / 2);
-
-      ctx.shadowBlur = 4;
-      ctx.fillStyle = '#fff0f3';
-      ctx.fillText(text, c.width / 2, c.height / 2);
+      ctx.fillStyle = colorHex;
+      ctx.fillText(phraseList.join('   •   '), c.width / 2, c.height / 2);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    function makeCurvedArc(width, height, arcAngle) {
-      const geo = new THREE.PlaneGeometry(width, height, 22, 1);
-      const pos = geo.attributes.position;
-      const r = width / arcAngle;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const y = pos.getY(i);
-        const a = x / r;
-        pos.setXYZ(i, Math.sin(a) * r, y, Math.cos(a) * r - r);
-      }
-      return geo;
-    }
-
-    const materials = PHRASES.map((phrase, i) => {
-      const s = SHADES[i % SHADES.length];
-      return new THREE.MeshBasicMaterial({
-        map: makeTextTexture(phrase, s.fill, s.glow),
-        transparent: true,
-        alphaTest: 0.04,
-        depthWrite: false,
-        side: THREE.DoubleSide
-      });
-    });
-
-    const stemMat = new THREE.MeshBasicMaterial({
-      map: makeTextTexture("tubelight  ♥  tubelight  ♥  tubelight", "#80ed99", "#2d6a4f"),
-      transparent: true,
-      alphaTest: 0.04,
-      depthWrite: false,
-      side: THREE.DoubleSide
-    });
+    const TEXT_GROUPS = [
+      { phrases: PHRASES.slice(0, 4),   color: '#ffffff' },
+      { phrases: PHRASES.slice(4, 8),   color: '#ff9ec7' },
+      { phrases: PHRASES.slice(8, 12),  color: '#ff4d94' },
+      { phrases: PHRASES.slice(12, 16), color: '#ff70a6' },
+      { phrases: PHRASES.slice(16, 20), color: '#ffc2dc' },
+      { phrases: PHRASES.slice(20, 24), color: '#e01e68' }
+    ];
 
     const rose = new THREE.Group();
     scene.add(rose);
 
-    // Whorl definitions: tight closed heart -> nested 5-petal rose cups -> reflexed outer edge
-    const WHORLS = [
-      { count: 36,  radius: 0.45, yBase: 2.35, lobeAmp: 0.14, lobes: 3, tilt: 0.12, arc: 1.55, scale: 0.72 },
-      { count: 54,  radius: 1.15, yBase: 2.15, lobeAmp: 0.24, lobes: 5, tilt: 0.34, arc: 1.42, scale: 0.86 },
-      { count: 72,  radius: 2.05, yBase: 1.72, lobeAmp: 0.36, lobes: 5, tilt: 0.58, arc: 1.30, scale: 1.00 },
-      { count: 92,  radius: 3.00, yBase: 1.18, lobeAmp: 0.46, lobes: 5, tilt: 0.82, arc: 1.18, scale: 1.14 },
-      { count: 112, radius: 3.92, yBase: 0.52, lobeAmp: 0.52, lobes: 5, tilt: 1.04, arc: 1.08, scale: 1.26 },
-      { count: 124, radius: 4.65, yBase: -0.25, lobeAmp: 0.48, lobes: 5, tilt: 1.24, arc: 0.98, scale: 1.34 }
-    ];
+    // Build target transforms for ~2,400 tiny glowing text strands forming:
+    // 1) Wide, layered rose bloom (flat-topped crown, cupped petals, glowing core)
+    // 2) Vertical ribbed stem
+    // 3) Two jagged rose leaves on the stem
+    const particles = [];
 
-    const items = [];
-    let globalIndex = 0;
+    // --- 1. ROSE HEAD (layered parametric rose surface) ---
+    const RINGS = 44;
+    const PER_RING = 46;
+    for (let rIdx = 0; rIdx < RINGS; rIdx++) {
+      const u = rIdx / (RINGS - 1); // 0 = tight center, 1 = outer rim
+      for (let pIdx = 0; pIdx < PER_RING; pIdx++) {
+        const v = pIdx / PER_RING;
+        const theta = v * Math.PI * 2 + u * 2.6;
 
-    WHORLS.forEach((w, wIdx) => {
-      const whorlPhase = wIdx * 0.62; // Stagger petal clefts between whorls like a real rose
-      for (let j = 0; j < w.count; j++) {
-        const frac = j / w.count;
-        const angle = frac * Math.PI * 2 + whorlPhase;
+        // 5-lobe rose petal modulation that intensifies toward the outer petals
+        const lobes = Math.sin(theta * 5.0 + u * 5.5);
+        const subLobes = Math.cos(theta * 10.0 - u * 3.0) * 0.35;
+        const petalRipple = 1.0 + (0.14 * lobes + 0.05 * subLobes) * Math.pow(u, 0.7);
 
-        // Petal clefts & rounded tips
-        const lobeProfile = Math.cos(angle * w.lobes);
-        const r = w.radius + lobeProfile * w.lobeAmp;
-        const targetY = w.yBase + lobeProfile * (0.28 + wIdx * 0.08) + Math.sin(frac * Math.PI * 4) * 0.08;
+        // Wide, lush rose silhouette matching the reel's broad bloom
+        const radius = (0.18 + Math.pow(u, 0.74) * 5.8) * petalRipple;
 
-        const geo = makeCurvedArc(2.05 * w.scale, 0.24 * w.scale, w.arc);
-        const mesh = new THREE.Mesh(geo, materials[globalIndex % materials.length]);
+        // Cupped bowl bottom, full upper crown, gentle petal-edge wave
+        const bowl = -2.4 * (1.0 - Math.pow(u, 1.35));
+        const rimWave = lobes * 0.38 * Math.pow(u, 1.1);
+        const y = 2.65 + bowl + rimWave + (Math.random() - 0.5) * 0.14;
 
-        const targetPos = new THREE.Vector3(Math.cos(angle) * r, targetY, Math.sin(angle) * r);
+        const x = Math.cos(theta) * radius;
+        const z = Math.sin(theta) * radius;
+
+        // Tangential orientation around the rose contour
+        const dummy = new THREE.Object3D();
+        dummy.position.set(x, y, z);
+        dummy.lookAt(0, y + 0.4, 0);
+        dummy.rotateY(Math.PI * 0.5 + (Math.random() - 0.5) * 0.35);
+        dummy.rotateZ((Math.random() - 0.5) * 0.45);
+
+        // Brightest white-pink glow in the center, deeper rose-magenta on outer edges
+        const colorBucket = u < 0.28
+          ? (Math.random() < 0.55 ? 0 : 4)
+          : (1 + ((rIdx + pIdx) % 5));
+
+        const scaleW = 1.55 + u * 1.15;
+        const scaleH = 0.10 + u * 0.05;
+
+        particles.push({
+          bucket: colorBucket,
+          targetPos: new THREE.Vector3(x, y, z),
+          targetQuat: dummy.quaternion.clone(),
+          scale: new THREE.Vector3(scaleW, scaleH, 1),
+          delay: u * 1.7 + Math.random() * 0.25
+        });
+      }
+    }
+
+    // --- 2. VERTICAL STEM (made of green glowing "tubelight" micro-text) ---
+    const STEM_COUNT = 220;
+    for (let s = 0; s < STEM_COUNT; s++) {
+      const st = s / (STEM_COUNT - 1);
+      const y = 0.3 - st * 8.4;
+      const angle = (s % 16) * ((Math.PI * 2) / 16) + st * 1.5;
+      const stemR = 0.32 + Math.sin(st * Math.PI) * 0.05;
+      const x = Math.cos(angle) * stemR;
+      const z = Math.sin(angle) * stemR;
+
+      const dummy = new THREE.Object3D();
+      dummy.position.set(x, y, z);
+      dummy.lookAt(0, y, 0);
+      dummy.rotateZ(Math.PI * 0.5); // Vertical text strands along the stem
+
+      particles.push({
+        bucket: 6, // Green bucket
+        targetPos: new THREE.Vector3(x, y, z),
+        targetQuat: dummy.quaternion.clone(),
+        scale: new THREE.Vector3(1.25, 0.09, 1),
+        delay: 0.4 + st * 1.2
+      });
+    }
+
+    // --- 3. TWO SIDE LEAVES ON THE STEM ---
+    [-1, 1].forEach((side, sideIdx) => {
+      const LEAF_COUNT = 95;
+      for (let l = 0; l < LEAF_COUNT; l++) {
+        const lt = l / (LEAF_COUNT - 1);
+        const across = ((l % 10) / 9) - 0.5;
+        const leafWidth = Math.sin(lt * Math.PI) * 1.65;
+
+        const lx = side * (0.35 + lt * 3.1);
+        const ly = -4.6 + Math.sin(lt * Math.PI * 0.85) * 0.95 - sideIdx * 0.45 + across * 0.25;
+        const lz = across * leafWidth + Math.sin(lt * 4) * 0.12;
 
         const dummy = new THREE.Object3D();
-        dummy.position.copy(targetPos);
-        dummy.lookAt(0, targetY + 0.35, 0);
-        dummy.rotateY(Math.PI);
-        dummy.rotateX(-(w.tilt + lobeProfile * 0.14));
-        const targetQuat = dummy.quaternion.clone();
+        dummy.position.set(lx, ly, lz);
+        dummy.rotation.set(0.35, side * 0.2, side * 0.28);
 
-        const startAngle = angle + Math.PI * 3.2;
-        const startRadius = 14 + (globalIndex % 10) * 1.3;
-        const startPos = new THREE.Vector3(
-          Math.cos(startAngle) * startRadius,
-          (wIdx - 2.5) * 2.2 - 1.5,
-          Math.sin(startAngle) * startRadius
-        );
-
-        mesh.position.copy(startPos);
-        mesh.quaternion.copy(targetQuat);
-
-        rose.add(mesh);
-        items.push({
-          mesh,
-          startPos,
-          targetPos,
-          targetQuat,
-          delay: wIdx * 0.34 + frac * 0.25
+        particles.push({
+          bucket: 6,
+          targetPos: new THREE.Vector3(lx, ly, lz),
+          targetQuat: dummy.quaternion.clone(),
+          scale: new THREE.Vector3(1.15, 0.09, 1),
+          delay: 1.0 + lt * 0.9
         });
-        globalIndex++;
       }
     });
 
-    // Stem made of curved text
-    for (let s = 0; s < 28; s++) {
-      const st = s / 27;
-      const y = -1.1 - st * 6.6;
-      const x = Math.sin(st * 2.4) * 0.22;
-      const geo = makeCurvedArc(1.55, 0.21, 1.55);
-      const mesh = new THREE.Mesh(geo, stemMat);
-      mesh.position.set(x, y, 0);
-      mesh.rotation.y = s * 0.9;
-      rose.add(mesh);
+    // Build InstancedMeshes (one per color bucket) for fast 60fps rendering
+    const buckets = [
+      ...TEXT_GROUPS.map(g => ({
+        tex: createMicroTextAtlas(g.phrases, g.color),
+        items: []
+      })),
+      {
+        tex: createMicroTextAtlas(["I love you tubelight", "tubelight", "I love you tubelight"], "#52b788"),
+        items: []
+      }
+    ];
+
+    particles.forEach(p => {
+      const startAngle = Math.random() * Math.PI * 2;
+      const startR = 16 + Math.random() * 18;
+      p.startPos = new THREE.Vector3(
+        Math.cos(startAngle) * startR,
+        (Math.random() - 0.5) * 18,
+        Math.sin(startAngle) * startR
+      );
+      p.currPos = p.startPos.clone();
+      buckets[p.bucket].items.push(p);
+    });
+
+    const planeGeo = new THREE.PlaneGeometry(1, 1);
+    const instancedGroups = buckets.map(b => {
+      const mat = new THREE.MeshBasicMaterial({
+        map: b.tex,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const im = new THREE.InstancedMesh(planeGeo, mat, b.items.length);
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      rose.add(im);
+      return { mesh: im, items: b.items };
+    });
+
+    // Subtle floating starlight dust in the background
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPos = new Float32Array(180 * 3);
+    for (let d = 0; d < 180; d++) {
+      dustPos[d * 3]     = (Math.random() - 0.5) * 36;
+      dustPos[d * 3 + 1] = (Math.random() - 0.5) * 28;
+      dustPos[d * 3 + 2] = (Math.random() - 0.5) * 36;
     }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    scene.add(new THREE.Points(
+      dustGeo,
+      new THREE.PointsMaterial({ color: 0xffb3d1, size: 0.08, transparent: true, opacity: 0.45 })
+    ));
 
     const clock = new THREE.Clock();
     let swirlStart = 0;
+    const dummyMatrix = new THREE.Matrix4();
 
     function resetSwirl() {
       swirlStart = clock.getElapsedTime();
-      for (let i = 0; i < items.length; i++) {
-        items[i].mesh.position.copy(items[i].startPos);
+      for (let g = 0; g < instancedGroups.length; g++) {
+        const list = instancedGroups[g].items;
+        for (let i = 0; i < list.length; i++) {
+          list[i].currPos.copy(list[i].startPos);
+        }
       }
     }
 
@@ -282,12 +347,17 @@
       const elapsed = clock.getElapsedTime();
       const swirlElapsed = elapsed - swirlStart;
 
-      for (let i = 0; i < items.length; i++) {
-        const it = items[i];
-        if (swirlElapsed > it.delay) {
-          it.mesh.position.lerp(it.targetPos, 0.055);
-          it.mesh.quaternion.slerp(it.targetQuat, 0.055);
+      for (let g = 0; g < instancedGroups.length; g++) {
+        const { mesh, items } = instancedGroups[g];
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (swirlElapsed > it.delay) {
+            it.currPos.lerp(it.targetPos, 0.06);
+          }
+          dummyMatrix.compose(it.currPos, it.targetQuat, it.scale);
+          mesh.setMatrixAt(i, dummyMatrix);
         }
+        mesh.instanceMatrix.needsUpdate = true;
       }
 
       rose.rotation.y = elapsed * 0.22;
