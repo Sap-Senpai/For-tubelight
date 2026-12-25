@@ -33,10 +33,10 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      background: rgba(12, 1, 6, 0.76);
+      background: rgba(12, 1, 6, 0.78);
       padding: 10px 14px;
       border-radius: 18px;
-      border: 1px solid rgba(255, 115, 168, 0.3);
+      border: 1px solid rgba(255, 115, 168, 0.32);
       backdrop-filter: blur(8px);
       max-width: 94vw;
     }
@@ -48,13 +48,13 @@
       justify-content: center;
     }
     #hint {
-      color: rgba(255, 202, 224, 0.84);
+      color: rgba(255, 202, 224, 0.86);
       font-size: 11.5px;
     }
     #replay {
       appearance: none;
       -webkit-appearance: none;
-      background: rgba(52, 6, 26, 0.88);
+      background: rgba(52, 6, 26, 0.9);
       color: rgba(255, 232, 242, 0.98);
       border: 1px solid rgba(255, 135, 180, 0.55);
       border-radius: 999px;
@@ -71,7 +71,7 @@
       align-items: center;
       gap: 8px;
       width: 100%;
-      color: rgba(255, 212, 230, 0.9);
+      color: rgba(255, 212, 230, 0.92);
       font-size: 11.5px;
     }
     #speed-slider {
@@ -80,7 +80,7 @@
       cursor: pointer;
     }
     #speed-val {
-      min-width: 40px;
+      min-width: 44px;
       text-align: right;
       font-variant-numeric: tabular-nums;
       color: #ff9ec7;
@@ -88,18 +88,19 @@
     #err {
       display: none;
       position: fixed;
-      inset: 20px;
-      margin: auto;
-      max-width: 420px;
-      height: fit-content;
-      background: rgba(30, 4, 14, 0.95);
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      margin: 0 auto;
+      max-width: 460px;
+      background: rgba(35, 4, 16, 0.96);
       color: #ffd6e6;
       border: 1px solid #ff4d94;
       border-radius: 12px;
-      padding: 16px;
-      font-size: 13px;
+      padding: 14px;
+      font-size: 12.5px;
       line-height: 1.45;
-      z-index: 20;
+      z-index: 30;
       white-space: pre-wrap;
     }
   </style>
@@ -120,9 +121,10 @@
   </div>
   <div id="err"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
   <script>
+    window.__spinSpeed = 0.65;
+    window.__replayRequested = false;
+
     const errBox = document.getElementById('err');
     function showError(msg) {
       errBox.style.display = 'block';
@@ -130,402 +132,429 @@
     }
     window.addEventListener('error', (e) => showError('Error: ' + e.message));
     window.addEventListener('unhandledrejection', (e) => {
-      showError('Load error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+      showError('Promise error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
     });
 
-    if (!window.THREE || !THREE.OrbitControls) {
-      showError('Three.js or OrbitControls failed to load from CDN.');
-    } else {
+    const speedSlider = document.getElementById('speed-slider');
+    const speedVal = document.getElementById('speed-val');
+    function syncSpeed() {
+      window.__spinSpeed = parseFloat(speedSlider.value) || 0;
+      speedVal.textContent = window.__spinSpeed.toFixed(2) + '×';
+    }
+    speedSlider.addEventListener('input', syncSpeed);
+    speedSlider.addEventListener('change', syncSpeed);
+
+    document.getElementById('replay').addEventListener('click', () => {
+      window.__replayRequested = true;
+    });
+  </script>
+
+  <script type="module">
+    async function loadThree() {
+      const sources = [
+        {
+          three: 'https://esm.sh/three@0.160.0',
+          controls: 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js'
+        },
+        {
+          three: 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+          controls: 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'
+        }
+      ];
+      for (const src of sources) {
+        try {
+          const [THREE, ctrlMod] = await Promise.all([
+            import(src.three),
+            import(src.controls)
+          ]);
+          return { THREE, OrbitControls: ctrlMod.OrbitControls };
+        } catch (_) {}
+      }
+      throw new Error('Could not load Three.js module from CDN.');
+    }
+
+    try {
+      const { THREE, OrbitControls } = await loadThree();
+
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 340);
       camera.position.set(0, 3.4, 24.0);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       const gl = renderer.getContext();
-      if (!gl) {
-        showError('WebGL context could not be initialized.');
-      } else {
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-        document.body.appendChild(renderer.domElement);
+      if (!gl) throw new Error('WebGL context is null.');
 
-        renderer.domElement.addEventListener('webglcontextlost', (e) => {
-          e.preventDefault();
-          showError('WebGL context was lost by the GPU.');
-        });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      document.body.appendChild(renderer.domElement);
 
-        const controls = new THREE.OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.06;
-        controls.enablePan = true;
-        controls.rotateSpeed = 0.95;
-        controls.minPolarAngle = 0.01;
-        controls.maxPolarAngle = Math.PI - 0.01;
-        controls.minDistance = 1.5;
-        controls.maxDistance = 75.0;
-        controls.target.set(0, -1.7, 0);
+      renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        showError('WebGL context lost.');
+      });
 
-        const PRIORITY_PHRASES = [
-          "I love you Tubelight",
-          "আমি তোমায় ভালোবাসি টিউবলাইট",
-          "Ami tomake bhalobashi Tubelight",
-          "मैं तुमसे प्यार करता हूँ ट्यूबलाइट",
-          "Main tumse pyaar karta hoon Tubelight"
-        ];
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.enablePan = true;
+      controls.rotateSpeed = 0.95;
+      controls.minPolarAngle = 0.01;
+      controls.maxPolarAngle = Math.PI - 0.01;
+      controls.minDistance = 1.5;
+      controls.maxDistance = 75.0;
+      controls.target.set(0, -1.7, 0);
 
-        const OTHER_PHRASES = [
-          "사랑해 튜브라이트", "愛してる チューブライト", "我爱你 灯管", "Я люблю тебя Тьюблайт",
-          "أحبك تيوبلايت", "நான் உன்னை காதலிக்கிறேன் டியூப்லைட்", "నేను నిన్ను ప్రేమిస్తున్నాను ట్యూబ్‌లైట్",
-          "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു ട്യൂബ്‌ലൈట్", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಟ್ಯೂಬ್‌ಲೈಟ್",
-          "હું તને પ્રેમ કરું છું ટ્યુબલાઇટ", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਟਿਊਬਲਾਈਟ", "मी तुझ्यावर प्रेम करतो ट्यूबलाइट",
-          "মই তোমাক ভাল পাওঁ টিউবলাইট", "म तिमीलाई माया गर्छु ट्युबलाइट", "මම ඔයාට ආදරෙයි ටියුබ්ලයිට්",
-          "ฉันรักคุณ ทิวบ์ไลท์", "Σ' αγαπώ Τιούμπλαϊτ", "אני אוהב אותך טיובלייט",
-          "دوستت دارم تیوب‌لایت", "میں تم سے پیار کرتا ہوں ٹیوب لائٹ", "მიყვარხარ ტუბლაით",
-          "Ես սիրում եմ քեզ Տյուբլայթ", "Te amo Tubelight", "Je t'aime Tubelight",
-          "Ti amo Tubelight", "Ich liebe dich Tubelight", "Eu te amo Tubelight",
-          "Seni seviyorum Tubelight", "Ik hou van jou Tubelight", "Jag älskar dig Tubelight",
-          "Jeg elsker deg Tubelight", "Rakastan sinua Tubelight", "Kocham cię Tubelight",
-          "Miluji tě Tubelight", "Ľúbim ťa Tubelight", "Szeretlek Tubelight",
-          "Te iubesc Tubelight", "Volim te Tubelight", "Te dua Tubelight",
-          "Es tevi mīlu Tubelight", "Aš tave myliu Tubelight", "Ma armastan sind Tubelight",
-          "Mahal kita Tubelight", "Aku cinta kamu Tubelight", "Anh yêu em Tubelight",
-          "Ngiyakuthanda Tubelight", "Nakupenda Tubelight", "Mwen renmen ou Tubelight",
-          "Ndinokuda Tubelight", "Ke a go rata Tubelight", "Ek het jou lief Tubelight",
-          "Tá grá agam duit Tubelight", "Maite zaitut Tubelight", "T'estimo Tubelight",
-          "Aloha au iā ʻoe Tubelight", "Aroha nui Tubelight", "Ina sonki Tubelight",
-          "Mo nifẹ rẹ Tubelight", "Men seni sevaman Tubelight", "Səni sevirəm Tubelight",
-          "Ti voglio bene Tubelight", "Te quiero Tubelight", "Kimi ga suki da Tubelight"
-        ];
+      const PRIORITY_PHRASES = [
+        "I love you Tubelight",
+        "আমি তোমায় ভালোবাসি টিউবলাইট",
+        "Ami tomake bhalobashi Tubelight",
+        "मैं तुमसे प्यार करता हूँ ट्यूबलाइट",
+        "Main tumse pyaar karta hoon Tubelight"
+      ];
 
-        const MIXED_PHRASES = [];
-        for (let i = 0; i < 120; i++) {
-          MIXED_PHRASES.push(i % 7 < 2
-            ? PRIORITY_PHRASES[i % PRIORITY_PHRASES.length]
-            : OTHER_PHRASES[i % OTHER_PHRASES.length]);
+      const OTHER_PHRASES = [
+        "사랑해 튜브라이트", "愛してる チューブライト", "我爱你 灯管", "Я люблю тебя Тьюблайт",
+        "أحبك تيوبلايت", "நான் உன்னை காதலிக்கிறேன் டியூப்லைட்", "నేను నిన్ను ప్రేమిస్తున్నాను ట్యూబ్‌లైట్",
+        "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു ട്യൂബ്‌ലൈట్", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಟ್ಯೂಬ್‌ಲೈಟ್",
+        "હું તને પ્રેમ કરું છું ટ્યુબલાઇટ", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਟਿਊਬਲਾਈਟ", "मी तुझ्यावर प्रेम करतो ट्यूबलाइट",
+        "মই তোমাক ভাল পাওঁ টিউবলাইট", "म तिमीलाई माया गर्छु ट्युबलाइट", "මම ඔයාට ආදරෙයි ටියුබ්ලයිට්",
+        "ฉันรักคุณ ทิวบ์ไลท์", "Σ' αγαπώ Τιούμπλαϊτ", "אני אוהב אותך טיובלייט",
+        "دوستت دارم تیوب‌لایت", "میں تم سے پیار کرتا ہوں ٹیوب لائٹ", "მიყვარხარ ტუბლაით",
+        "Ես սիրում եմ քեզ Տյուբլայթ", "Te amo Tubelight", "Je t'aime Tubelight",
+        "Ti amo Tubelight", "Ich liebe dich Tubelight", "Eu te amo Tubelight",
+        "Seni seviyorum Tubelight", "Ik hou van jou Tubelight", "Jag älskar dig Tubelight",
+        "Jeg elsker deg Tubelight", "Rakastan sinua Tubelight", "Kocham cię Tubelight",
+        "Miluji tě Tubelight", "Ľúbim ťa Tubelight", "Szeretlek Tubelight",
+        "Te iubesc Tubelight", "Volim te Tubelight", "Te dua Tubelight",
+        "Es tevi mīlu Tubelight", "Aš tave myliu Tubelight", "Ma armastan sind Tubelight",
+        "Mahal kita Tubelight", "Aku cinta kamu Tubelight", "Anh yêu em Tubelight",
+        "Ngiyakuthanda Tubelight", "Nakupenda Tubelight", "Mwen renmen ou Tubelight",
+        "Ndinokuda Tubelight", "Ke a go rata Tubelight", "Ek het jou lief Tubelight",
+        "Tá grá agam duit Tubelight", "Maite zaitut Tubelight", "T'estimo Tubelight",
+        "Aloha au iā ʻoe Tubelight", "Aroha nui Tubelight", "Ina sonki Tubelight",
+        "Mo nifẹ rẹ Tubelight", "Men seni sevaman Tubelight", "Səni sevirəm Tubelight",
+        "Ti voglio bene Tubelight", "Te quiero Tubelight", "Kimi ga suki da Tubelight"
+      ];
+
+      const MIXED_PHRASES = [];
+      for (let i = 0; i < 120; i++) {
+        MIXED_PHRASES.push(i % 7 < 2
+          ? PRIORITY_PHRASES[i % PRIORITY_PHRASES.length]
+          : OTHER_PHRASES[i % OTHER_PHRASES.length]);
+      }
+
+      function createTextAtlas(phrases, colorHex) {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 56;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        ctx.font = '600 20px "Noto Sans", "Kohinoor Bangla", "Kohinoor Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = colorHex;
+        ctx.shadowBlur = 5;
+        ctx.fillStyle = colorHex;
+        ctx.fillText(phrases.join('  ·  '), c.width / 2, c.height / 2);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      const BUCKET_COUNT = 5;
+      const TEXT_GROUPS = Array.from({ length: BUCKET_COUNT }, (_, b) => {
+        const slice = [];
+        for (let i = b; i < MIXED_PHRASES.length; i += BUCKET_COUNT) {
+          slice.push(MIXED_PHRASES[i]);
         }
+        const colors = ['#ffe3ef', '#ffb3d4', '#ff7eb3', '#ff4d94', '#c91e68'];
+        return { phrases: slice, color: colors[b] };
+      });
 
-        function createTextAtlas(phrases, colorHex) {
-          const c = document.createElement('canvas');
-          c.width = 1024;
-          c.height = 56;
-          const ctx = c.getContext('2d');
-          ctx.clearRect(0, 0, c.width, c.height);
+      const masterGroup = new THREE.Group();
+      scene.add(masterGroup);
 
-          ctx.font = '600 20px "Noto Sans", "Kohinoor Bangla", "Kohinoor Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.shadowColor = colorHex;
-          ctx.shadowBlur = 5;
-          ctx.fillStyle = colorHex;
-          ctx.fillText(phrases.join('  ·  '), c.width / 2, c.height / 2);
+      const rose = new THREE.Group();
+      masterGroup.add(rose);
 
-          const tex = new THREE.CanvasTexture(c);
-          tex.colorSpace = THREE.SRGBColorSpace;
-          return tex;
-        }
+      const reflection = new THREE.Group();
+      reflection.position.y = -11.4;
+      reflection.scale.set(1, -0.75, 1);
+      masterGroup.add(reflection);
 
-        const BUCKET_COUNT = 5;
-        const TEXT_GROUPS = Array.from({ length: BUCKET_COUNT }, (_, b) => {
-          const slice = [];
-          for (let i = b; i < MIXED_PHRASES.length; i += BUCKET_COUNT) {
-            slice.push(MIXED_PHRASES[i]);
-          }
-          const colors = ['#ffe3ef', '#ffb3d4', '#ff7eb3', '#ff4d94', '#c91e68'];
-          return { phrases: slice, color: colors[b] };
-        });
+      const petalItems = [];
+      const stemItems = [];
 
-        const masterGroup = new THREE.Group();
-        scene.add(masterGroup);
+      const PETAL_LAYERS = [
+        { petals: 4, rBase: 0.35, hScale: 2.30, wScale: 1.20, openTilt: 0.14, yOff: 1.42 },
+        { petals: 5, rBase: 0.65, hScale: 2.50, wScale: 1.55, openTilt: 0.36, yOff: 1.18 },
+        { petals: 6, rBase: 0.98, hScale: 2.58, wScale: 1.92, openTilt: 0.62, yOff: 0.90 },
+        { petals: 7, rBase: 1.32, hScale: 2.48, wScale: 2.28, openTilt: 0.92, yOff: 0.58 }
+      ];
 
-        const rose = new THREE.Group();
-        masterGroup.add(rose);
+      PETAL_LAYERS.forEach((layer, lIdx) => {
+        const layerFrac = lIdx / (PETAL_LAYERS.length - 1);
+        for (let p = 0; p < layer.petals; p++) {
+          const centerAngle = (p / layer.petals) * Math.PI * 2 + lIdx * 0.75;
+          const rowsOnPetal = 8;
+          const colsOnPetal = 5;
 
-        const reflection = new THREE.Group();
-        reflection.position.y = -11.4;
-        reflection.scale.set(1, -0.75, 1);
-        masterGroup.add(reflection);
+          for (let r = 0; r < rowsOnPetal; r++) {
+            const v = r / (rowsOnPetal - 1);
+            const widthEnv = Math.sin(Math.pow(v, 0.62) * Math.PI * 0.88 + 0.18);
 
-        const petalItems = [];
-        const stemItems = [];
+            for (let c = 0; c < colsOnPetal; c++) {
+              const u = (c / (colsOnPetal - 1)) - 0.5;
 
-        const PETAL_LAYERS = [
-          { petals: 4, rBase: 0.35, hScale: 2.30, wScale: 1.20, openTilt: 0.14, yOff: 1.42 },
-          { petals: 5, rBase: 0.65, hScale: 2.50, wScale: 1.55, openTilt: 0.36, yOff: 1.18 },
-          { petals: 6, rBase: 0.98, hScale: 2.58, wScale: 1.92, openTilt: 0.62, yOff: 0.90 },
-          { petals: 7, rBase: 1.32, hScale: 2.48, wScale: 2.28, openTilt: 0.92, yOff: 0.58 }
-        ];
+              const computePose = (openAmount) => {
+                const tilt = 0.08 + layer.openTilt * openAmount;
+                const ruffle = Math.sin(u * Math.PI * 3 + v * 2.2) * 0.16 * v * openAmount;
+                const localH = v * layer.hScale;
+                const localW = u * layer.wScale * Math.max(0.28, widthEnv);
+                const cup = (1 - Math.pow(u * 2, 2)) * 0.28 * (1 - 0.35 * openAmount);
 
-        PETAL_LAYERS.forEach((layer, lIdx) => {
-          const layerFrac = lIdx / (PETAL_LAYERS.length - 1);
-          for (let p = 0; p < layer.petals; p++) {
-            const centerAngle = (p / layer.petals) * Math.PI * 2 + lIdx * 0.75;
-            const rowsOnPetal = 8;
-            const colsOnPetal = 5;
+                const radial =
+                  layer.rBase * (0.65 + 0.35 * openAmount) +
+                  Math.sin(tilt) * localH +
+                  cup +
+                  ruffle;
+                const y =
+                  layer.yOff - 0.4 +
+                  Math.cos(tilt) * localH -
+                  Math.pow(v, 2.2) * 0.45 * openAmount;
 
-            for (let r = 0; r < rowsOnPetal; r++) {
-              const v = r / (rowsOnPetal - 1);
-              const widthEnv = Math.sin(Math.pow(v, 0.62) * Math.PI * 0.88 + 0.18);
+                const angularSpread = localW / Math.max(0.75, radial);
+                const theta = centerAngle + angularSpread;
 
-              for (let c = 0; c < colsOnPetal; c++) {
-                const u = (c / (colsOnPetal - 1)) - 0.5;
+                const x = Math.cos(theta) * radial;
+                const z = Math.sin(theta) * radial;
 
-                const computePose = (openAmount) => {
-                  const tilt = 0.08 + layer.openTilt * openAmount;
-                  const ruffle = Math.sin(u * Math.PI * 3 + v * 2.2) * 0.16 * v * openAmount;
-                  const localH = v * layer.hScale;
-                  const localW = u * layer.wScale * Math.max(0.28, widthEnv);
-                  const cup = (1 - Math.pow(u * 2, 2)) * 0.28 * (1 - 0.35 * openAmount);
+                const dummy = new THREE.Object3D();
+                dummy.position.set(x, y, z);
+                dummy.lookAt(0, y + 0.25, 0);
+                dummy.rotateY(Math.PI * 0.5);
+                dummy.rotateZ(-tilt * 0.38);
 
-                  const radial =
-                    layer.rBase * (0.65 + 0.35 * openAmount) +
-                    Math.sin(tilt) * localH +
-                    cup +
-                    ruffle;
-                  const y =
-                    layer.yOff - 0.4 +
-                    Math.cos(tilt) * localH -
-                    Math.pow(v, 2.2) * 0.45 * openAmount;
-
-                  const angularSpread = localW / Math.max(0.75, radial);
-                  const theta = centerAngle + angularSpread;
-
-                  const x = Math.cos(theta) * radial;
-                  const z = Math.sin(theta) * radial;
-
-                  const dummy = new THREE.Object3D();
-                  dummy.position.set(x, y, z);
-                  dummy.lookAt(0, y + 0.25, 0);
-                  dummy.rotateY(Math.PI * 0.5);
-                  dummy.rotateZ(-tilt * 0.38);
-
-                  return {
-                    pos: new THREE.Vector3(x, y, z),
-                    quat: dummy.quaternion.clone()
-                  };
+                return {
+                  pos: new THREE.Vector3(x, y, z),
+                  quat: dummy.quaternion.clone()
                 };
+              };
 
-                const budPose = computePose(0.0);
-                const bloomPose = computePose(1.0);
+              const budPose = computePose(0.0);
+              const bloomPose = computePose(1.0);
 
-                const scatterAngle = centerAngle + Math.PI * 2.4 + (Math.random() - 0.5);
-                const scatterR = 6.5 + Math.random() * 8.0;
-                const scatterPos = new THREE.Vector3(
-                  Math.cos(scatterAngle) * scatterR,
-                  budPose.pos.y + (Math.random() - 0.5) * 3.2,
-                  Math.sin(scatterAngle) * scatterR
-                );
+              const scatterAngle = centerAngle + Math.PI * 2.4 + (Math.random() - 0.5);
+              const scatterR = 6.5 + Math.random() * 8.0;
+              const scatterPos = new THREE.Vector3(
+                Math.cos(scatterAngle) * scatterR,
+                budPose.pos.y + (Math.random() - 0.5) * 3.2,
+                Math.sin(scatterAngle) * scatterR
+              );
 
-                let bucket;
-                if (v > 0.78 && Math.random() < 0.45) {
-                  bucket = 0;
-                } else if (v > 0.55 && Math.random() < 0.35) {
-                  bucket = 1;
-                } else {
-                  bucket = 2 + ((lIdx + p + r + c) % 3);
-                }
-
-                petalItems.push({
-                  bucket,
-                  scatterPos,
-                  budPos: budPose.pos,
-                  budQuat: budPose.quat,
-                  bloomPos: bloomPose.pos,
-                  bloomQuat: bloomPose.quat,
-                  currPos: scatterPos.clone(),
-                  currQuat: budPose.quat.clone(),
-                  scale: new THREE.Vector3(1.1 + layerFrac * 0.45, 0.095, 1),
-                  gatherDelay: layerFrac * 0.9 + Math.random() * 0.35,
-                  bloomDelay: 2.3 + layerFrac * 0.85
-                });
+              let bucket;
+              if (v > 0.78 && Math.random() < 0.45) {
+                bucket = 0;
+              } else if (v > 0.55 && Math.random() < 0.35) {
+                bucket = 1;
+              } else {
+                bucket = 2 + ((lIdx + p + r + c) % 3);
               }
+
+              petalItems.push({
+                bucket,
+                scatterPos,
+                budPos: budPose.pos,
+                budQuat: budPose.quat,
+                bloomPos: bloomPose.pos,
+                bloomQuat: bloomPose.quat,
+                currPos: scatterPos.clone(),
+                currQuat: budPose.quat.clone(),
+                scale: new THREE.Vector3(1.1 + layerFrac * 0.45, 0.095, 1),
+                gatherDelay: layerFrac * 0.9 + Math.random() * 0.35,
+                bloomDelay: 2.3 + layerFrac * 0.85
+              });
             }
           }
-        });
-
-        const STEM_ROWS = 40;
-        const STEM_COLS = 5;
-        for (let sr = 0; sr < STEM_ROWS; sr++) {
-          const t = sr / (STEM_ROWS - 1);
-          const cx = Math.sin(t * Math.PI * 1.4) * 0.14;
-          const cz = Math.sin(t * Math.PI) * 0.06;
-          const cy = 0.4 - t * 6.8;
-          const r = 0.22 + (1 - t) * 0.06;
-
-          for (let sc = 0; sc < STEM_COLS; sc++) {
-            const a = (sc / STEM_COLS) * Math.PI * 2 + t * 1.6;
-            const x = cx + Math.cos(a) * r;
-            const z = cz + Math.sin(a) * r;
-
-            const dummy = new THREE.Object3D();
-            dummy.position.set(x, cy, z);
-            dummy.lookAt(x + Math.cos(a), cy, z + Math.sin(a));
-            dummy.rotateZ(0.2);
-
-            stemItems.push({
-              pos: new THREE.Vector3(x, cy, z),
-              quat: dummy.quaternion.clone(),
-              scale: new THREE.Vector3(0.68, 0.08, 1)
-            });
-          }
         }
+      });
 
-        for (let sp = 0; sp < 5; sp++) {
-          const sa = (sp / 5) * Math.PI * 2 + 0.3;
-          for (let k = 0; k < 10; k++) {
-            const kt = k / 9;
-            const r = 0.35 + kt * 1.5;
-            const y = 0.35 + Math.sin(kt * Math.PI) * 0.26 - kt * 0.14;
-            const x = Math.cos(sa) * r;
-            const z = Math.sin(sa) * r;
+      const STEM_ROWS = 40;
+      const STEM_COLS = 5;
+      for (let sr = 0; sr < STEM_ROWS; sr++) {
+        const t = sr / (STEM_ROWS - 1);
+        const cx = Math.sin(t * Math.PI * 1.4) * 0.14;
+        const cz = Math.sin(t * Math.PI) * 0.06;
+        const cy = 0.4 - t * 6.8;
+        const r = 0.22 + (1 - t) * 0.06;
+
+        for (let sc = 0; sc < STEM_COLS; sc++) {
+          const a = (sc / STEM_COLS) * Math.PI * 2 + t * 1.6;
+          const x = cx + Math.cos(a) * r;
+          const z = cz + Math.sin(a) * r;
+
+          const dummy = new THREE.Object3D();
+          dummy.position.set(x, cy, z);
+          dummy.lookAt(x + Math.cos(a), cy, z + Math.sin(a));
+          dummy.rotateZ(0.2);
+
+          stemItems.push({
+            pos: new THREE.Vector3(x, cy, z),
+            quat: dummy.quaternion.clone(),
+            scale: new THREE.Vector3(0.68, 0.08, 1)
+          });
+        }
+      }
+
+      for (let sp = 0; sp < 5; sp++) {
+        const sa = (sp / 5) * Math.PI * 2 + 0.3;
+        for (let k = 0; k < 10; k++) {
+          const kt = k / 9;
+          const r = 0.35 + kt * 1.5;
+          const y = 0.35 + Math.sin(kt * Math.PI) * 0.26 - kt * 0.14;
+          const x = Math.cos(sa) * r;
+          const z = Math.sin(sa) * r;
+
+          const dummy = new THREE.Object3D();
+          dummy.position.set(x, y, z);
+          dummy.lookAt(x + Math.cos(sa), y + 0.2, z + Math.sin(sa));
+
+          stemItems.push({
+            pos: new THREE.Vector3(x, y, z),
+            quat: dummy.quaternion.clone(),
+            scale: new THREE.Vector3(0.75 * (1 - kt * 0.42), 0.075, 1)
+          });
+        }
+      }
+
+      [
+        { side: -1, yBase: -2.25, tiltY: 0.25 },
+        { side:  1, yBase: -3.05, tiltY: -0.25 }
+      ].forEach((leafCfg) => {
+        const LEAF_U = 13;
+        const LEAF_V = 7;
+        for (let iu = 0; iu < LEAF_U; iu++) {
+          const u = iu / (LEAF_U - 1);
+          const halfW = Math.sin(Math.pow(u, 0.72) * Math.PI) * 1.05;
+          for (let iv = 0; iv < LEAF_V; iv++) {
+            const v = (iv / (LEAF_V - 1)) * 2 - 1;
+            const reach = 0.22 + u * 2.4;
+            const arch = Math.sin(u * Math.PI * 0.85) * 0.55 - Math.pow(u, 2.2) * 0.45;
+            const cup = (1 - v * v) * 0.14;
+
+            const x = leafCfg.side * reach;
+            const y = leafCfg.yBase + arch + cup - Math.abs(v) * 0.08;
+            const z = v * halfW;
 
             const dummy = new THREE.Object3D();
             dummy.position.set(x, y, z);
-            dummy.lookAt(x + Math.cos(sa), y + 0.2, z + Math.sin(sa));
+            dummy.rotation.set(0.35, leafCfg.tiltY, leafCfg.side * 0.18);
 
             stemItems.push({
               pos: new THREE.Vector3(x, y, z),
               quat: dummy.quaternion.clone(),
-              scale: new THREE.Vector3(0.75 * (1 - kt * 0.42), 0.075, 1)
+              scale: new THREE.Vector3(0.72, 0.072, 1)
             });
           }
         }
+      });
 
-        [
-          { side: -1, yBase: -2.25, tiltY: 0.25 },
-          { side:  1, yBase: -3.05, tiltY: -0.25 }
-        ].forEach((leafCfg) => {
-          const LEAF_U = 13;
-          const LEAF_V = 7;
-          for (let iu = 0; iu < LEAF_U; iu++) {
-            const u = iu / (LEAF_U - 1);
-            const halfW = Math.sin(Math.pow(u, 0.72) * Math.PI) * 1.05;
-            for (let iv = 0; iv < LEAF_V; iv++) {
-              const v = (iv / (LEAF_V - 1)) * 2 - 1;
-              const reach = 0.22 + u * 2.4;
-              const arch = Math.sin(u * Math.PI * 0.85) * 0.55 - Math.pow(u, 2.2) * 0.45;
-              const cup = (1 - v * v) * 0.14;
+      const planeGeo = new THREE.PlaneGeometry(1, 1);
+      const petalGroups = [];
 
-              const x = leafCfg.side * reach;
-              const y = leafCfg.yBase + arch + cup - Math.abs(v) * 0.08;
-              const z = v * halfW;
+      TEXT_GROUPS.forEach((g, bIdx) => {
+        const list = petalItems.filter(it => it.bucket === bIdx);
+        if (list.length === 0) return;
+        const tex = createTextAtlas(g.phrases, g.color);
 
-              const dummy = new THREE.Object3D();
-              dummy.position.set(x, y, z);
-              dummy.rotation.set(0.35, leafCfg.tiltY, leafCfg.side * 0.18);
-
-              stemItems.push({
-                pos: new THREE.Vector3(x, y, z),
-                quat: dummy.quaternion.clone(),
-                scale: new THREE.Vector3(0.72, 0.072, 1)
-              });
-            }
-          }
+        const mainMat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 0.78,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
         });
+        const mainMesh = new THREE.InstancedMesh(planeGeo, mainMat, list.length);
+        mainMesh.frustumCulled = false;
+        mainMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        rose.add(mainMesh);
 
-        const planeGeo = new THREE.PlaneGeometry(1, 1);
-        const petalGroups = [];
-
-        TEXT_GROUPS.forEach((g, bIdx) => {
-          const list = petalItems.filter(it => it.bucket === bIdx);
-          if (list.length === 0) return;
-          const tex = createTextAtlas(g.phrases, g.color);
-
-          const mainMat = new THREE.MeshBasicMaterial({
-            map: tex,
-            transparent: true,
-            opacity: 0.78,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-            side: THREE.DoubleSide
-          });
-          const mainMesh = new THREE.InstancedMesh(planeGeo, mainMat, list.length);
-          mainMesh.frustumCulled = false;
-          mainMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-          rose.add(mainMesh);
-
-          const reflMat = new THREE.MeshBasicMaterial({
-            map: tex,
-            transparent: true,
-            opacity: 0.22,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-            side: THREE.DoubleSide
-          });
-          const reflMesh = new THREE.InstancedMesh(planeGeo, reflMat, list.length);
-          reflMesh.frustumCulled = false;
-          reflMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-          reflection.add(reflMesh);
-
-          petalGroups.push({ mainMesh, reflMesh, items: list });
+        const reflMat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 0.22,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
         });
+        const reflMesh = new THREE.InstancedMesh(planeGeo, reflMat, list.length);
+        reflMesh.frustumCulled = false;
+        reflMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        reflection.add(reflMesh);
 
-        const dummyMatrix = new THREE.Matrix4();
-        if (stemItems.length > 0) {
-          const stemLabels = Array(10).fill("Tubelight");
-          const stemTex = createTextAtlas(stemLabels, "#74c69d");
+        petalGroups.push({ mainMesh, reflMesh, items: list });
+      });
 
-          const stemMat = new THREE.MeshBasicMaterial({
-            map: stemTex,
-            transparent: true,
-            opacity: 0.9,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-            side: THREE.DoubleSide
-          });
-          const stemMesh = new THREE.InstancedMesh(planeGeo, stemMat, stemItems.length);
-          stemMesh.frustumCulled = false;
-          rose.add(stemMesh);
+      const dummyMatrix = new THREE.Matrix4();
+      if (stemItems.length > 0) {
+        const stemLabels = Array(10).fill("Tubelight");
+        const stemTex = createTextAtlas(stemLabels, "#74c69d");
 
-          const stemReflMat = new THREE.MeshBasicMaterial({
-            map: stemTex,
-            transparent: true,
-            opacity: 0.24,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-            side: THREE.DoubleSide
-          });
-          const stemReflMesh = new THREE.InstancedMesh(planeGeo, stemReflMat, stemItems.length);
-          stemReflMesh.frustumCulled = false;
-          reflection.add(stemReflMesh);
-
-          stemItems.forEach((st, idx) => {
-            dummyMatrix.compose(st.pos, st.quat, st.scale);
-            stemMesh.setMatrixAt(idx, dummyMatrix);
-            stemReflMesh.setMatrixAt(idx, dummyMatrix);
-          });
-          stemMesh.instanceMatrix.needsUpdate = true;
-          stemReflMesh.instanceMatrix.needsUpdate = true;
-        }
-
-        const dustGeo = new THREE.BufferGeometry();
-        const dustPos = new Float32Array(160 * 3);
-        for (let d = 0; d < 160; d++) {
-          dustPos[d * 3]     = (Math.random() - 0.5) * 42;
-          dustPos[d * 3 + 1] = (Math.random() - 0.5) * 32;
-          dustPos[d * 3 + 2] = (Math.random() - 0.5) * 42;
-        }
-        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-        scene.add(new THREE.Points(
-          dustGeo,
-          new THREE.PointsMaterial({ color: 0xffc2dc, size: 0.09, transparent: true, opacity: 0.45 })
-        ));
-
-        const speedSlider = document.getElementById('speed-slider');
-        const speedVal = document.getElementById('speed-val');
-        let spinSpeed = parseFloat(speedSlider.value);
-
-        speedSlider.addEventListener('input', () => {
-          spinSpeed = parseFloat(speedSlider.value);
-          speedVal.textContent = spinSpeed.toFixed(2) + '×';
+        const stemMat = new THREE.MeshBasicMaterial({
+          map: stemTex,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
         });
+        const stemMesh = new THREE.InstancedMesh(planeGeo, stemMat, stemItems.length);
+        stemMesh.frustumCulled = false;
+        rose.add(stemMesh);
 
-        const clock = new THREE.Clock();
-        let lastElapsed = 0;
-        let animStart = 0;
-        let roseRotationY = 0;
+        const stemReflMat = new THREE.MeshBasicMaterial({
+          map: stemTex,
+          transparent: true,
+          opacity: 0.24,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const stemReflMesh = new THREE.InstancedMesh(planeGeo, stemReflMat, stemItems.length);
+        stemReflMesh.frustumCulled = false;
+        reflection.add(stemReflMesh);
 
-        function resetAnimation() {
-          animStart = clock.getElapsedTime();
-          for (let g = 0; g < petalGroups.length; g++) {
-            const list = petalGroups[g].it
+        stemItems.forEach((st, idx) => {
+          dummyMatrix.compose(st.pos, st.quat, st.scale);
+          stemMesh.setMatrixAt(idx, dummyMatrix);
+          stemReflMesh.setMatrixAt(idx, dummyMatrix);
+        });
+        stemMesh.instanceMatrix.needsUpdate = true;
+        stemReflMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      const dustGeo = new THREE.BufferGeometry();
+      const dustPos = new Float32Array(160 * 3);
+      for (let d = 0; d < 160; d++) {
+        dustPos[d * 3]     = (Math.random() - 0.5) * 42;
+        dustPos[d * 3 + 1] = (Math.random() - 0.5) * 32;
+        dustPos[d * 3 + 2] = (Math.random() - 0.5) * 42;
+      }
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+      scene.add(new THREE.Points(
+        dustGeo,
+        new THREE.PointsMaterial({ color: 0xffc2dc, size: 0.09, transparent: true, opacity: 0.45 })
+      ));
+
+      const clock = new THREE.Clock();
+      let lastElapsed = 0;
+      let animStart = 0;
+      let roseRotationY = 0;
+
+      function resetAnimation() {
+        animStart = clock.getElapsedTime();
+  
