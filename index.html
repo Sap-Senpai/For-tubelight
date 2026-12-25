@@ -22,17 +22,10 @@
       pointer-events: none;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
-      padding: 18px 14px calc(16px + env(safe-area-inset-bottom));
+      padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
       box-sizing: border-box;
-    }
-    #title {
-      color: rgba(255, 214, 232, 0.92);
-      font-size: 13px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      text-shadow: 0 0 14px rgba(255, 55, 135, 0.85);
     }
     #controls-dock {
       pointer-events: auto;
@@ -113,7 +106,6 @@
 </head>
 <body>
   <div id="ui">
-    <div id="title">The Language of Love · Tubelight</div>
     <div id="controls-dock">
       <div id="bottom-row">
         <div id="hint">Drag any angle · Pinch to zoom</div>
@@ -146,12 +138,12 @@
       errBox.style.display = 'block';
       errBox.textContent = msg;
     }
-    window.addEventListener('error', (e) => showError(`Script error: ${e.message}`));
-    window.addEventListener('unhandledrejection', (e) => showError(`Load error: ${e.reason?.message || e.reason}`));
+    window.addEventListener('error', (e) => showError('Error: ' + e.message));
+    window.addEventListener('unhandledrejection', (e) => showError('Load error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)));
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 340);
-    camera.position.set(0, 3.2, 24.5);
+    camera.position.set(0, 3.4, 24.0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -163,12 +155,12 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.enablePan = true;
-    controls.rotateSpeed = 0.9;
+    controls.rotateSpeed = 0.95;
     controls.minPolarAngle = 0.01;
     controls.maxPolarAngle = Math.PI - 0.01;
     controls.minDistance = 1.5;
     controls.maxDistance = 75.0;
-    controls.target.set(0, -1.8, 0);
+    controls.target.set(0, -1.7, 0);
 
     const PRIORITY_PHRASES = [
       "I love you Tubelight",
@@ -203,7 +195,7 @@
     ];
 
     const MIXED_PHRASES = [];
-    for (let i = 0; i < 140; i++) {
+    for (let i = 0; i < 120; i++) {
       MIXED_PHRASES.push(i % 7 < 2
         ? PRIORITY_PHRASES[i % PRIORITY_PHRASES.length]
         : OTHER_PHRASES[i % OTHER_PHRASES.length]);
@@ -211,31 +203,31 @@
 
     function createTextAtlas(phrases, colorHex) {
       const c = document.createElement('canvas');
-      c.width = 2048;
-      c.height = 72;
+      c.width = 1024;
+      c.height = 56;
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, c.width, c.height);
 
-      ctx.font = '600 24px "Noto Sans", "Kohinoor Bangla", "Kohinoor Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.font = '600 20px "Noto Sans", "Kohinoor Bangla", "Kohinoor Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = colorHex;
-      ctx.shadowBlur = 7;
+      ctx.shadowBlur = 5;
       ctx.fillStyle = colorHex;
-      ctx.fillText(phrases.join('   ·   '), c.width / 2, c.height / 2);
+      ctx.fillText(phrases.join('  ·  '), c.width / 2, c.height / 2);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    const BUCKET_COUNT = 6;
+    const BUCKET_COUNT = 5;
     const TEXT_GROUPS = Array.from({ length: BUCKET_COUNT }, (_, b) => {
       const slice = [];
       for (let i = b; i < MIXED_PHRASES.length; i += BUCKET_COUNT) {
         slice.push(MIXED_PHRASES[i]);
       }
-      const colors = ['#ffe3ef', '#ffb3d4', '#ff7eb3', '#ff4d94', '#d92672', '#a81453'];
+      const colors = ['#ffe3ef', '#ffb3d4', '#ff7eb3', '#ff4d94', '#c91e68'];
       return { phrases: slice, color: colors[b] };
     });
 
@@ -246,27 +238,27 @@
     masterGroup.add(rose);
 
     const reflection = new THREE.Group();
-    reflection.position.y = -11.6;
-    reflection.scale.set(1, -0.78, 1);
+    reflection.position.y = -11.4;
+    reflection.scale.set(1, -0.75, 1);
     masterGroup.add(reflection);
 
     const petalItems = [];
     const stemItems = [];
 
+    // Lighter, mobile-safe petal grid (~900 particles total)
     const PETAL_LAYERS = [
-      { petals: 5,  rBase: 0.35, hScale: 2.35, wScale: 1.15, openTilt: 0.14, yOff: 1.45 },
-      { petals: 6,  rBase: 0.62, hScale: 2.55, wScale: 1.48, openTilt: 0.32, yOff: 1.25 },
-      { petals: 7,  rBase: 0.92, hScale: 2.65, wScale: 1.82, openTilt: 0.54, yOff: 0.98 },
-      { petals: 8,  rBase: 1.22, hScale: 2.60, wScale: 2.15, openTilt: 0.78, yOff: 0.68 },
-      { petals: 9,  rBase: 1.50, hScale: 2.45, wScale: 2.42, openTilt: 1.02, yOff: 0.38 }
+      { petals: 4, rBase: 0.35, hScale: 2.30, wScale: 1.20, openTilt: 0.14, yOff: 1.42 },
+      { petals: 5, rBase: 0.65, hScale: 2.50, wScale: 1.55, openTilt: 0.36, yOff: 1.18 },
+      { petals: 6, rBase: 0.98, hScale: 2.58, wScale: 1.92, openTilt: 0.62, yOff: 0.90 },
+      { petals: 7, rBase: 1.32, hScale: 2.48, wScale: 2.28, openTilt: 0.92, yOff: 0.58 }
     ];
 
     PETAL_LAYERS.forEach((layer, lIdx) => {
       const layerFrac = lIdx / (PETAL_LAYERS.length - 1);
       for (let p = 0; p < layer.petals; p++) {
-        const centerAngle = (p / layer.petals) * Math.PI * 2 + lIdx * 0.72;
-        const rowsOnPetal = 11;
-        const colsOnPetal = 6;
+        const centerAngle = (p / layer.petals) * Math.PI * 2 + lIdx * 0.75;
+        const rowsOnPetal = 8;
+        const colsOnPetal = 5;
 
         for (let r = 0; r < rowsOnPetal; r++) {
           const v = r / (rowsOnPetal - 1);
@@ -314,10 +306,10 @@
             const bloomPose = computePose(1.0);
 
             const scatterAngle = centerAngle + Math.PI * 2.4 + (Math.random() - 0.5);
-            const scatterR = 6.5 + Math.random() * 8.5;
+            const scatterR = 6.5 + Math.random() * 8.0;
             const scatterPos = new THREE.Vector3(
               Math.cos(scatterAngle) * scatterR,
-              budPose.pos.y + (Math.random() - 0.5) * 3.5,
+              budPose.pos.y + (Math.random() - 0.5) * 3.2,
               Math.sin(scatterAngle) * scatterR
             );
 
@@ -327,7 +319,7 @@
             } else if (v > 0.55 && Math.random() < 0.35) {
               bucket = 1;
             } else {
-              bucket = 2 + ((lIdx + p + r + c) % 4);
+              bucket = 2 + ((lIdx + p + r + c) % 3);
             }
 
             petalItems.push({
@@ -339,7 +331,7 @@
               bloomQuat: bloomPose.quat,
               currPos: scatterPos.clone(),
               currQuat: budPose.quat.clone(),
-              scale: new THREE.Vector3(0.95 + layerFrac * 0.42, 0.085, 1),
+              scale: new THREE.Vector3(1.1 + layerFrac * 0.45, 0.095, 1),
               gatherDelay: layerFrac * 0.9 + Math.random() * 0.35,
               bloomDelay: 2.3 + layerFrac * 0.85
             });
@@ -348,44 +340,41 @@
       }
     });
 
-    const stemCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.0,  0.4, 0.0),
-      new THREE.Vector3(0.14, -1.8, 0.06),
-      new THREE.Vector3(-0.08, -4.2, -0.05),
-      new THREE.Vector3(0.05, -6.4, 0.0)
-    ]);
-
-    const STEM_ROWS = 56;
-    const STEM_COLS = 6;
+    // Parametric curved stem (lightweight & bug-free, right-side-up "Tubelight")
+    const STEM_ROWS = 40;
+    const STEM_COLS = 5;
     for (let sr = 0; sr < STEM_ROWS; sr++) {
       const t = sr / (STEM_ROWS - 1);
-      const pt = stemCurve.getPoint(t);
+      const cx = Math.sin(t * Math.PI * 1.4) * 0.14;
+      const cz = Math.sin(t * Math.PI) * 0.06;
+      const cy = 0.4 - t * 6.8;
       const r = 0.22 + (1 - t) * 0.06;
+
       for (let sc = 0; sc < STEM_COLS; sc++) {
-        const a = (sc / STEM_COLS) * Math.PI * 2 + t * 1.8;
-        const x = pt.x + Math.cos(a) * r;
-        const z = pt.z + Math.sin(a) * r;
-        const y = pt.y;
+        const a = (sc / STEM_COLS) * Math.PI * 2 + t * 1.6;
+        const x = cx + Math.cos(a) * r;
+        const z = cz + Math.sin(a) * r;
 
         const dummy = new THREE.Object3D();
-        dummy.position.set(x, y, z);
-        dummy.lookAt(x + Math.cos(a), y, z + Math.sin(a));
-        dummy.rotateZ(0.22);
+        dummy.position.set(x, cy, z);
+        dummy.lookAt(x + Math.cos(a), cy, z + Math.sin(a));
+        dummy.rotateZ(0.2);
 
         stemItems.push({
-          pos: new THREE.Vector3(x, y, z),
+          pos: new THREE.Vector3(x, cy, z),
           quat: dummy.quaternion.clone(),
-          scale: new THREE.Vector3(0.62, 0.075, 1)
+          scale: new THREE.Vector3(0.68, 0.08, 1)
         });
       }
     }
 
+    // Green sepals at base of flower head
     for (let sp = 0; sp < 5; sp++) {
       const sa = (sp / 5) * Math.PI * 2 + 0.3;
-      for (let k = 0; k < 14; k++) {
-        const kt = k / 13;
-        const r = 0.35 + kt * 1.55;
-        const y = 0.35 + Math.sin(kt * Math.PI) * 0.28 - kt * 0.15;
+      for (let k = 0; k < 10; k++) {
+        const kt = k / 9;
+        const r = 0.35 + kt * 1.5;
+        const y = 0.35 + Math.sin(kt * Math.PI) * 0.26 - kt * 0.14;
         const x = Math.cos(sa) * r;
         const z = Math.sin(sa) * r;
 
@@ -396,23 +385,24 @@
         stemItems.push({
           pos: new THREE.Vector3(x, y, z),
           quat: dummy.quaternion.clone(),
-          scale: new THREE.Vector3(0.72 * (1 - kt * 0.45), 0.07, 1)
+          scale: new THREE.Vector3(0.75 * (1 - kt * 0.42), 0.075, 1)
         });
       }
     }
 
+    // Two leaves along the stem
     [
       { side: -1, yBase: -2.25, tiltY: 0.25 },
       { side:  1, yBase: -3.05, tiltY: -0.25 }
     ].forEach((leafCfg) => {
-      const LEAF_U = 18;
-      const LEAF_V = 9;
+      const LEAF_U = 13;
+      const LEAF_V = 7;
       for (let iu = 0; iu < LEAF_U; iu++) {
         const u = iu / (LEAF_U - 1);
         const halfW = Math.sin(Math.pow(u, 0.72) * Math.PI) * 1.05;
         for (let iv = 0; iv < LEAF_V; iv++) {
           const v = (iv / (LEAF_V - 1)) * 2 - 1;
-          const reach = 0.22 + u * 2.45;
+          const reach = 0.22 + u * 2.4;
           const arch = Math.sin(u * Math.PI * 0.85) * 0.55 - Math.pow(u, 2.2) * 0.45;
           const cup = (1 - v * v) * 0.14;
 
@@ -427,7 +417,7 @@
           stemItems.push({
             pos: new THREE.Vector3(x, y, z),
             quat: dummy.quaternion.clone(),
-            scale: new THREE.Vector3(0.68, 0.068, 1)
+            scale: new THREE.Vector3(0.72, 0.072, 1)
           });
         }
       }
@@ -444,7 +434,7 @@
       const mainMat = new THREE.MeshBasicMaterial({
         map: tex,
         transparent: true,
-        opacity: 0.74,
+        opacity: 0.78,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         side: THREE.DoubleSide
@@ -470,11 +460,14 @@
 
     const dummyMatrix = new THREE.Matrix4();
     if (stemItems.length > 0) {
-      const stemTex = createTextAtlas(Array(16).fill("Tubelight"), "#74c69d");
+      const stemLabels = [];
+      for (let k = 0; k < 10; k++) stemLabels.push("Tubelight");
+      const stemTex = createTextAtlas(stemLabels, "#74c69d");
+
       const stemMat = new THREE.MeshBasicMaterial({
         map: stemTex,
         transparent: true,
-        opacity: 0.88,
+        opacity: 0.9,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         side: THREE.DoubleSide
@@ -503,11 +496,11 @@
     }
 
     const dustGeo = new THREE.BufferGeometry();
-    const dustPos = new Float32Array(220 * 3);
-    for (let d = 0; d < 220; d++) {
-      dustPos[d * 3]     = (Math.random() - 0.5) * 44;
-      dustPos[d * 3 + 1] = (Math.random() - 0.5) * 34;
-      dustPos[d * 3 + 2] = (Math.random() - 0.5) * 44;
+    const dustPos = new Float32Array(160 * 3);
+    for (let d = 0; d < 160; d++) {
+      dustPos[d * 3]     = (Math.random() - 0.5) * 42;
+      dustPos[d * 3 + 1] = (Math.random() - 0.5) * 32;
+      dustPos[d * 3 + 2] = (Math.random() - 0.5) * 42;
     }
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
     scene.add(new THREE.Points(
@@ -521,7 +514,7 @@
 
     speedSlider.addEventListener('input', () => {
       spinSpeed = parseFloat(speedSlider.value);
-      speedVal.textContent = `${spinSpeed.toFixed(2)}×`;
+      speedVal.textContent = spinSpeed.toFixed(2) + '×';
     });
 
     const clock = new THREE.Clock();
@@ -566,4 +559,10 @@
           mainMesh.setMatrixAt(i, dummyMatrix);
           reflMesh.setMatrixAt(i, dummyMatrix);
         }
-        mainMesh.instanceMatrix.needsU
+        mainMesh.instanceMatrix.needsUpdate = true;
+        reflMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      const bloomFinished = tAnim > 4.6;
+      const activeSpeed = bloomFinished ? spinSpeed : Math.min(spinSpeed, 0.25);
+      roseRotatio
