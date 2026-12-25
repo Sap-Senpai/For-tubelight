@@ -92,7 +92,7 @@
       left: 16px;
       right: 16px;
       margin: 0 auto;
-      max-width: 460px;
+      max-width: 480px;
       background: rgba(35, 4, 16, 0.96);
       color: #ffd6e6;
       border: 1px solid #ff4d94;
@@ -130,9 +130,9 @@
       errBox.style.display = 'block';
       errBox.textContent = msg;
     }
-    window.addEventListener('error', (e) => showError('Error: ' + e.message));
+    window.addEventListener('error', (e) => showError('Window error: ' + e.message));
     window.addEventListener('unhandledrejection', (e) => {
-      showError('Promise error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+      showError('Rejection: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
     });
 
     const speedSlider = document.getElementById('speed-slider');
@@ -153,14 +153,22 @@
     async function loadThree() {
       const sources = [
         {
-          three: 'https://esm.sh/three@0.160.0',
-          controls: 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js'
-        },
-        {
+          name: 'jsdelivr',
           three: 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
           controls: 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'
+        },
+        {
+          name: 'unpkg',
+          three: 'https://unpkg.com/three@0.160.0/build/three.module.js',
+          controls: 'https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js'
+        },
+        {
+          name: 'esm.sh',
+          three: 'https://esm.sh/three@0.160.0',
+          controls: 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js'
         }
       ];
+      const failures = [];
       for (const src of sources) {
         try {
           const [THREE, ctrlMod] = await Promise.all([
@@ -168,13 +176,17 @@
             import(src.controls)
           ]);
           return { THREE, OrbitControls: ctrlMod.OrbitControls };
-        } catch (_) {}
+        } catch (err) {
+          failures.push(`${src.name}: ${err && err.message ? err.message : err}`);
+        }
       }
-      throw new Error('Could not load Three.js module from CDN.');
+      throw new Error('All CDNs failed:\n' + failures.join('\n'));
     }
 
     try {
+      showError('Loading Three.js...');
       const { THREE, OrbitControls } = await loadThree();
+      errBox.style.display = 'none';
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 340);
@@ -557,4 +569,73 @@
 
       function resetAnimation() {
         animStart = clock.getElapsedTime();
-  
+        for (let g = 0; g < petalGroups.length; g++) {
+          const list = petalGroups[g].items;
+          for (let i = 0; i < list.length; i++) {
+            list[i].currPos.copy(list[i].scatterPos);
+            list[i].currQuat.copy(list[i].budQuat);
+          }
+        }
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        try {
+          if (window.__replayRequested) {
+            window.__replayRequested = false;
+            resetAnimation();
+          }
+
+          const elapsed = clock.getElapsedTime();
+          const delta = Math.min(0.1, elapsed - lastElapsed);
+          lastElapsed = elapsed;
+          const tAnim = elapsed - animStart;
+
+          for (let g = 0; g < petalGroups.length; g++) {
+            const { mainMesh, reflMesh, items } = petalGroups[g];
+            for (let i = 0; i < items.length; i++) {
+              const it = items[i];
+              const isBlooming = tAnim > it.bloomDelay;
+              const targetPos = isBlooming ? it.bloomPos : it.budPos;
+              const targetQuat = isBlooming ? it.bloomQuat : it.budQuat;
+
+              if (tAnim > it.gatherDelay) {
+                it.currPos.lerp(targetPos, isBlooming ? 0.045 : 0.075);
+                it.currQuat.slerp(targetQuat, isBlooming ? 0.045 : 0.075);
+              }
+
+              dummyMatrix.compose(it.currPos, it.currQuat, it.scale);
+              mainMesh.setMatrixAt(i, dummyMatrix);
+              reflMesh.setMatrixAt(i, dummyMatrix);
+            }
+            mainMesh.instanceMatrix.needsUpdate = true;
+            reflMesh.instanceMatrix.needsUpdate = true;
+          }
+
+          const bloomFinished = tAnim > 4.6;
+          const spinSpeed = window.__spinSpeed;
+          const activeSpeed = bloomFinished ? spinSpeed : Math.min(spinSpeed, 0.25);
+          roseRotationY += delta * 0.36 * activeSpeed;
+          rose.rotation.y = roseRotationY;
+          reflection.rotation.y = roseRotationY;
+
+          controls.update();
+          renderer.render(scene, camera);
+        } catch (frameErr) {
+          showError('Render error: ' + (frameErr && frameErr.message ? frameErr.message : frameErr));
+        }
+      }
+
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    } catch (err) {
+      showError('Init failed: ' + (err && err.message ? err.message : err));
+    }
+  </script>
+</body>
+</html>
