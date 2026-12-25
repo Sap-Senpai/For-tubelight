@@ -11,7 +11,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #1d030d 0%, #060004 68%, #020001 100%);
+      background: #020001;
       touch-action: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -28,11 +28,11 @@
       box-sizing: border-box;
     }
     #title {
-      color: rgba(255, 214, 232, 0.94);
+      color: rgba(255, 214, 232, 0.92);
       font-size: 13px;
       letter-spacing: 2px;
       text-transform: uppercase;
-      text-shadow: 0 0 14px rgba(255, 55, 135, 0.9);
+      text-shadow: 0 0 14px rgba(255, 55, 135, 0.85);
     }
     #controls-dock {
       pointer-events: auto;
@@ -124,9 +124,9 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 340);
-    // Slightly higher 3/4 framing so the rose bowl & stem read together
-    camera.position.set(0, 9.5, 24.5);
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 340);
+    // Framed like your 3rd screenshot: full rose + stem + subtle mirror reflection below
+    camera.position.set(0, 3.2, 24.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -139,9 +139,9 @@
     controls.dampingFactor = 0.06;
     controls.minDistance = 1.6;
     controls.maxDistance = 68.0;
-    controls.target.set(0, -1.3, 0);
+    controls.target.set(0, -1.8, 0);
 
-    // Core high-frequency languages (English, Bengali, Hindi)
+    // Priority languages (~28% total) + rich global variety (~72% total)
     const PRIORITY_PHRASES = [
       "I love you Tubelight",
       "আমি তোমায় ভালোবাসি টিউবলাইট",
@@ -150,30 +150,37 @@
       "Main tumse pyaar karta hoon Tubelight"
     ];
 
-    // Secondary world languages & scripts
     const OTHER_PHRASES = [
       "사랑해 튜브라이트", "愛してる チューブライト", "我爱你 灯管", "Я люблю тебя Тьюблайт",
       "أحبك تيوبلايت", "நான் உன்னை காதலிக்கிறேன் டியூப்லைட்", "నేను నిన్ను ప్రేమిస్తున్నాను ట్యూబ్‌లైట్",
-      "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു ട്യൂబ్‌ലൈట్", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಟ್ಯೂಬ್‌ಲೈಟ್",
-      "હું તને પ્રેમ કરું છું ટ્યુબલાઇટ", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਟਿਊਬਲਾਈટ", "मी तुझ्यावर प्रेम करतो ट्यूबलाइट",
+      "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു ട്യൂബ്‌ലൈట్", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಟ್ಯೂಬ್‌ಲೈಟ್",
+      "હું તને પ્રેમ કરું છું ટ્યુબલાઇટ", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਟਿਊਬਲਾਈਟ", "मी तुझ्यावर प्रेम करतो ट्यूबलाइट",
       "মই তোমাক ভাল পাওঁ টিউবলাইট", "म तिमीलाई माया गर्छु ट्युबलाइट", "මම ඔයාට ආදරෙයි ටියුබ්ලයිට්",
       "ฉันรักคุณ ทิวบ์ไลท์", "Σ' αγαπώ Τιούμπλαϊτ", "אני אוהב אותך טיובלייט",
       "دوستت دارم تیوب‌لایت", "میں تم سے پیار کرتا ہوں ٹیوب لائٹ", "მიყვარხარ ტუბლაით",
       "Ես սիրում եմ քեզ Տյուբլայթ", "Te amo Tubelight", "Je t'aime Tubelight",
       "Ti amo Tubelight", "Ich liebe dich Tubelight", "Eu te amo Tubelight",
       "Seni seviyorum Tubelight", "Ik hou van jou Tubelight", "Jag älskar dig Tubelight",
+      "Jeg elsker deg Tubelight", "Rakastan sinua Tubelight", "Kocham cię Tubelight",
+      "Miluji tě Tubelight", "Ľúbim ťa Tubelight", "Szeretlek Tubelight",
+      "Te iubesc Tubelight", "Volim te Tubelight", "Te dua Tubelight",
+      "Es tevi mīlu Tubelight", "Aš tave myliu Tubelight", "Ma armastan sind Tubelight",
       "Mahal kita Tubelight", "Aku cinta kamu Tubelight", "Anh yêu em Tubelight",
-      "Ngiyakuthanda Tubelight", "Nakupenda Tubelight", "Rakastan sinua Tubelight",
-      "Kocham cię Tubelight", "Miluji tě Tubelight", "Szeretlek Tubelight", "Te iubesc Tubelight"
+      "Ngiyakuthanda Tubelight", "Nakupenda Tubelight", "Mwen renmen ou Tubelight",
+      "Ndinokuda Tubelight", "Ke a go rata Tubelight", "Ek het jou lief Tubelight",
+      "Tá grá agam duit Tubelight", "Maite zaitut Tubelight", "T'estimo Tubelight",
+      "Aloha au iā ʻoe Tubelight", "Aroha nui Tubelight", "Ina sonki Tubelight",
+      "Mo nifẹ rẹ Tubelight", "Men seni sevaman Tubelight", "Səni sevirəm Tubelight",
+      "Ti voglio bene Tubelight", "Te quiero Tubelight", "Kimi ga suki da Tubelight"
     ];
 
-    // Build weighted phrase list (~55% English/Bengali/Hindi, ~45% others)
-    const WEIGHTED_PHRASES = [];
-    for (let i = 0; i < 120; i++) {
-      if (i % 11 < 6) {
-        WEIGHTED_PHRASES.push(PRIORITY_PHRASES[i % PRIORITY_PHRASES.length]);
+    // ~28% English/Bengali/Hindi, ~72% other world languages
+    const MIXED_PHRASES = [];
+    for (let i = 0; i < 140; i++) {
+      if (i % 7 < 2) {
+        MIXED_PHRASES.push(PRIORITY_PHRASES[i % PRIORITY_PHRASES.length]);
       } else {
-        WEIGHTED_PHRASES.push(OTHER_PHRASES[i % OTHER_PHRASES.length]);
+        MIXED_PHRASES.push(OTHER_PHRASES[i % OTHER_PHRASES.length]);
       }
     }
 
@@ -184,13 +191,13 @@
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, c.width, c.height);
 
-      ctx.font = '600 23px "Noto Sans", "Kohinoor Bangla", "Kohinoor Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.font = '600 24px "Noto Sans", "Kohinoor Bangla", "Kohinoor Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = colorHex;
       ctx.shadowBlur = 7;
       ctx.fillStyle = colorHex;
-      ctx.fillText(phrases.join('  ·  '), c.width / 2, c.height / 2);
+      ctx.fillText(phrases.join('   ·   '), c.width / 2, c.height / 2);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -200,165 +207,298 @@
     const BUCKET_COUNT = 6;
     const TEXT_GROUPS = Array.from({ length: BUCKET_COUNT }, (_, b) => {
       const slice = [];
-      for (let i = b; i < WEIGHTED_PHRASES.length; i += BUCKET_COUNT) {
-        slice.push(WEIGHTED_PHRASES[i]);
+      for (let i = b; i < MIXED_PHRASES.length; i += BUCKET_COUNT) {
+        slice.push(MIXED_PHRASES[i]);
       }
-      const colors = ['#ffd6e8', '#ff9ec7', '#ff66a8', '#ff3b8d', '#e81e72', '#b81058'];
+      const colors = ['#ffe3ef', '#ffb3d4', '#ff7eb3', '#ff4d94', '#d92672', '#a81453'];
       return { phrases: slice, color: colors[b] };
     });
 
+    const masterGroup = new THREE.Group();
+    scene.add(masterGroup);
+
     const rose = new THREE.Group();
-    scene.add(rose);
+    masterGroup.add(rose);
 
-    const particles = [];
+    // Subtle mirror reflection beneath the stem like your 3rd screenshot
+    const reflection = new THREE.Group();
+    reflection.position.y = -11.6;
+    reflection.scale.set(1, -0.78, 1);
+    masterGroup.add(reflection);
 
-    // 1. Right-side-up layered rose bowl
-    const RINGS = 54;
-    const PER_RING = 48;
-    for (let rIdx = 0; rIdx < RINGS; rIdx++) {
-      const u = rIdx / (RINGS - 1);
-      for (let pIdx = 0; pIdx < PER_RING; pIdx++) {
-        const v = pIdx / PER_RING;
-        const theta = v * Math.PI * 2 + u * 2.9;
+    const petalItems = [];
+    const stemItems = [];
 
-        const petalWave = Math.cos(theta * 5.0 + u * 4.2);
-        const subWave = Math.sin(theta * 10.0 - u * 2.0) * 0.22;
-        const ripple = 1.0 + (0.14 * petalWave + 0.05 * subWave) * Math.pow(u, 0.5);
+    // 1. MULTI-PETAL RUFFLED ROSE WITH BUD -> BLOOM MORPH
+    // Each petal is a curved, ruffled patch of glowing text lines that starts
+    // wrapped tightly in a tall vertical rosebud (Screenshot 1) and opens out
+    // into a lush ruffled rose (Screenshots 2 & 3).
+    const PETAL_LAYERS = [
+      { petals: 5,  rBase: 0.35, hScale: 2.35, wScale: 1.15, openTilt: 0.14, yOff: 1.45, curl: 0.55 },
+      { petals: 6,  rBase: 0.62, hScale: 2.55, wScale: 1.48, openTilt: 0.32, yOff: 1.25, curl: 0.65 },
+      { petals: 7,  rBase: 0.92, hScale: 2.65, wScale: 1.82, openTilt: 0.54, yOff: 0.98, curl: 0.72 },
+      { petals: 8,  rBase: 1.22, hScale: 2.60, wScale: 2.15, openTilt: 0.78, yOff: 0.68, curl: 0.78 },
+      { petals: 9,  rBase: 1.50, hScale: 2.45, wScale: 2.42, openTilt: 1.02, yOff: 0.38, curl: 0.82 }
+    ];
 
-        const radius = (0.18 + Math.pow(u, 0.78) * 5.1) * ripple;
+    PETAL_LAYERS.forEach((layer, lIdx) => {
+      const layerFrac = lIdx / (PETAL_LAYERS.length - 1);
+      for (let p = 0; p < layer.petals; p++) {
+        const centerAngle = (p / layer.petals) * Math.PI * 2 + lIdx * 0.72;
+        const rowsOnPetal = 11;
+        const colsOnPetal = 6;
 
-        const budDip = -0.95 * Math.exp(-Math.pow(u / 0.16, 2));
-        const crown = 3.1 * Math.sin(Math.pow(u, 0.62) * Math.PI * 0.78);
-        const outerEdge = -0.85 * Math.pow(Math.max(0, u - 0.72) / 0.28, 1.8);
-        const scallopY = petalWave * (0.16 + u * 0.42);
-        const y = 0.45 + budDip + crown + outerEdge + scallopY + (Math.random() - 0.5) * 0.14;
+        for (let r = 0; r < rowsOnPetal; r++) {
+          const v = r / (rowsOnPetal - 1); // 0 = petal base, 1 = ruffled top lip
+          const widthEnv = Math.sin(Math.pow(v, 0.62) * Math.PI * 0.88 + 0.18);
 
-        const x = Math.cos(theta) * radius;
-        const z = Math.sin(theta) * radius;
+          for (let c = 0; c < colsOnPetal; c++) {
+            const u = (c / (colsOnPetal - 1)) - 0.5; // -0.5..0.5 across petal width
+
+            // Helper to compute position at a given openness factor (0 = closed bud, 1 = full bloom)
+            const computePose = (openAmount) => {
+              const tilt = 0.08 + layer.openTilt * openAmount;
+              const ruffle = Math.sin(u * Math.PI * 3 + v * 2.2) * 0.16 * v * openAmount;
+              const localH = v * layer.hScale;
+              const localW = u * layer.wScale * Math.max(0.28, widthEnv);
+              const cup = (1 - Math.pow(u * 2, 2)) * 0.28 * (1 - 0.35 * openAmount);
+
+              const radial =
+                layer.rBase * (0.65 + 0.35 * openAmount) +
+                Math.sin(tilt) * localH +
+                cup +
+                ruffle;
+              const y =
+                layer.yOff - 0.4 +
+                Math.cos(tilt) * localH -
+                Math.pow(v, 2.2) * 0.45 * openAmount;
+
+              const angularSpread = localW / Math.max(0.75, radial);
+              const theta = centerAngle + angularSpread;
+
+              const x = Math.cos(theta) * radial;
+              const z = Math.sin(theta) * radial;
+
+              const dummy = new THREE.Object3D();
+              dummy.position.set(x, y, z);
+              dummy.lookAt(0, y + 0.25, 0);
+              dummy.rotateY(Math.PI * 0.5);
+              dummy.rotateZ(-tilt * 0.38);
+
+              return {
+                pos: new THREE.Vector3(x, y, z),
+                quat: dummy.quaternion.clone()
+              };
+            };
+
+            const budPose = computePose(0.0);
+            const bloomPose = computePose(1.0);
+
+            // Scatter start position for the initial swirl-in (Screenshot 1)
+            const scatterAngle = centerAngle + Math.PI * 2.4 + (Math.random() - 0.5);
+            const scatterR = 6.5 + Math.random() * 8.5;
+            const scatterPos = new THREE.Vector3(
+              Math.cos(scatterAngle) * scatterR,
+              budPose.pos.y + (Math.random() - 0.5) * 3.5,
+              Math.sin(scatterAngle) * scatterR
+            );
+
+            // Brightest highlights near petal rims & inner crown, deep rose in creases
+            let bucket;
+            if (v > 0.78 && Math.random() < 0.45) {
+              bucket = 0;
+            } else if (v > 0.55 && Math.random() < 0.35) {
+              bucket = 1;
+            } else {
+              bucket = 2 + ((lIdx + p + r + c) % 4);
+            }
+
+            petalItems.push({
+              bucket,
+              scatterPos,
+              budPos: budPose.pos,
+              budQuat: budPose.quat,
+              bloomPos: bloomPose.pos,
+              bloomQuat: bloomPose.quat,
+              currPos: scatterPos.clone(),
+              currQuat: budPose.quat.clone(),
+              scale: new THREE.Vector3(0.95 + layerFrac * 0.42, 0.085, 1),
+              gatherDelay: layerFrac * 0.9 + Math.random() * 0.35,
+              bloomDelay: 2.3 + layerFrac * 0.85
+            });
+          }
+        }
+      }
+    });
+
+    // 2. CURVED STEM + SEPALS + TWO VEINED LEAVES (RIGHT-SIDE-UP "Tubelight")
+    const stemCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.0,  0.4, 0.0),
+      new THREE.Vector3(0.14, -1.8, 0.06),
+      new THREE.Vector3(-0.08, -4.2, -0.05),
+      new THREE.Vector3(0.05, -6.4, 0.0)
+    ]);
+
+    // Stem rings: horizontal/tilted wraps so "Tubelight" is NEVER upside-down
+    const STEM_ROWS = 56;
+    const STEM_COLS = 6;
+    for (let sr = 0; sr < STEM_ROWS; sr++) {
+      const t = sr / (STEM_ROWS - 1);
+      const pt = stemCurve.getPoint(t);
+      const r = 0.22 + (1 - t) * 0.06;
+      for (let sc = 0; sc < STEM_COLS; sc++) {
+        const a = (sc / STEM_COLS) * Math.PI * 2 + t * 1.8;
+        const x = pt.x + Math.cos(a) * r;
+        const z = pt.z + Math.sin(a) * r;
+        const y = pt.y;
 
         const dummy = new THREE.Object3D();
         dummy.position.set(x, y, z);
-        dummy.lookAt(0, y + 0.35, 0);
-        dummy.rotateY(Math.PI * 0.5 + (Math.random() - 0.5) * 0.35);
-        dummy.rotateZ((Math.random() - 0.5) * 0.3);
+        // Face outward from stem axis with world +Y up -> guaranteed right-side-up text
+        dummy.lookAt(x + Math.cos(a), y, z + Math.sin(a));
+        dummy.rotateZ(0.22); // Slight diagonal wrap around the stem
 
-        let bucket;
-        if (u > 0.24 && u < 0.68 && Math.random() < 0.35) {
-          bucket = 0;
-        } else {
-          bucket = 1 + ((rIdx + pIdx) % 5);
-        }
-
-        const scaleW = 1.75 + u * 1.25;
-        const scaleH = 0.095 + u * 0.038;
-
-        particles.push({
-          bucket,
-          targetPos: new THREE.Vector3(x, y, z),
-          targetQuat: dummy.quaternion.clone(),
-          scale: new THREE.Vector3(scaleW, scaleH, 1),
-          delay: u * 1.75 + Math.random() * 0.2
+        stemItems.push({
+          pos: new THREE.Vector3(x, y, z),
+          quat: dummy.quaternion.clone(),
+          scale: new THREE.Vector3(0.62, 0.075, 1)
         });
       }
     }
 
-    // 2. Green stem consisting strictly of "Tubelight"
-    const STEM_COUNT = 260;
-    for (let s = 0; s < STEM_COUNT; s++) {
-      const st = s / (STEM_COUNT - 1);
-      const y = 0.15 - st * 8.6;
-      const angle = (s % 18) * ((Math.PI * 2) / 18) + st * 1.4;
-      const stemR = 0.34;
-      const x = Math.cos(angle) * stemR;
-      const z = Math.sin(angle) * stemR;
-
-      const dummy = new THREE.Object3D();
-      dummy.position.set(x, y, z);
-      dummy.lookAt(0, y, 0);
-      dummy.rotateZ(Math.PI * 0.5);
-
-      particles.push({
-        bucket: 6,
-        targetPos: new THREE.Vector3(x, y, z),
-        targetQuat: dummy.quaternion.clone(),
-        scale: new THREE.Vector3(1.55, 0.09, 1),
-        delay: 0.35 + st * 1.15
-      });
-    }
-
-    // 3. Leaves also consisting strictly of "Tubelight"
-    [-1, 1].forEach((side, idx) => {
-      const LEAF_COUNT = 130;
-      for (let l = 0; l < LEAF_COUNT; l++) {
-        const lt = l / (LEAF_COUNT - 1);
-        const across = ((l % 13) / 12) - 0.5;
-        const leafWidth = Math.sin(lt * Math.PI) * 1.95;
-
-        const lx = side * (0.35 + lt * 3.4);
-        const ly = -4.9 + Math.sin(lt * Math.PI * 0.85) * 1.15 - idx * 0.5 + across * 0.25;
-        const lz = across * leafWidth + Math.sin(lt * 4) * 0.14;
+    // Green sepals hugging the base of the rose head
+    for (let sp = 0; sp < 5; sp++) {
+      const sa = (sp / 5) * Math.PI * 2 + 0.3;
+      for (let k = 0; k < 14; k++) {
+        const kt = k / 13;
+        const r = 0.35 + kt * 1.55;
+        const y = 0.35 + Math.sin(kt * Math.PI) * 0.28 - kt * 0.15;
+        const x = Math.cos(sa) * r;
+        const z = Math.sin(sa) * r;
 
         const dummy = new THREE.Object3D();
-        dummy.position.set(lx, ly, lz);
-        dummy.rotation.set(0.32, side * 0.22, side * 0.26);
+        dummy.position.set(x, y, z);
+        dummy.lookAt(x + Math.cos(sa), y + 0.2, z + Math.sin(sa));
 
-        particles.push({
-          bucket: 6,
-          targetPos: new THREE.Vector3(lx, ly, lz),
-          targetQuat: dummy.quaternion.clone(),
-          scale: new THREE.Vector3(1.45, 0.09, 1),
-          delay: 0.95 + lt * 0.9
+        stemItems.push({
+          pos: new THREE.Vector3(x, y, z),
+          quat: dummy.quaternion.clone(),
+          scale: new THREE.Vector3(0.72 * (1 - kt * 0.45), 0.07, 1)
         });
       }
-    });
+    }
 
-    const buckets = [
-      ...TEXT_GROUPS.map(g => ({ tex: createTextAtlas(g.phrases, g.color), items: [] })),
-      {
-        tex: createTextAtlas(Array(14).fill("Tubelight"), "#74c69d"),
-        items: []
+    // Two detailed rose leaves (left & right) with upright "Tubelight" veins
+    [
+      { side: -1, yBase: -2.25, tiltY: 0.25 },
+      { side:  1, yBase: -3.05, tiltY: -0.25 }
+    ].forEach((leafCfg) => {
+      const LEAF_U = 18;
+      const LEAF_V = 9;
+      for (let iu = 0; iu < LEAF_U; iu++) {
+        const u = iu / (LEAF_U - 1); // 0 = stem petiole, 1 = pointed leaf tip
+        const halfW = Math.sin(Math.pow(u, 0.72) * Math.PI) * 1.05;
+        for (let iv = 0; iv < LEAF_V; iv++) {
+          const v = (iv / (LEAF_V - 1)) * 2 - 1; // -1..1 across leaf blade
+          const reach = 0.22 + u * 2.45;
+          const arch = Math.sin(u * Math.PI * 0.85) * 0.55 - Math.pow(u, 2.2) * 0.45;
+          const cup = (1 - v * v) * 0.14;
+
+          const x = leafCfg.side * reach;
+          const y = leafCfg.yBase + arch + cup - Math.abs(v) * 0.08;
+          const z = v * halfW;
+
+          const dummy = new THREE.Object3D();
+          dummy.position.set(x, y, z);
+          // Orient along the leaf vein so "Tubelight" always reads right-side-up
+          dummy.rotation.set(0.35, leafCfg.tiltY, leafCfg.side * 0.18);
+
+          stemItems.push({
+            pos: new THREE.Vector3(x, y, z),
+            quat: dummy.quaternion.clone(),
+            scale: new THREE.Vector3(0.68, 0.068, 1)
+          });
+        }
       }
-    ];
-
-    particles.forEach(p => {
-      const startAngle = Math.random() * Math.PI * 2;
-      const startR = 16 + Math.random() * 18;
-      p.startPos = new THREE.Vector3(
-        Math.cos(startAngle) * startR,
-        (Math.random() - 0.5) * 18,
-        Math.sin(startAngle) * startR
-      );
-      p.currPos = p.startPos.clone();
-      buckets[p.bucket].items.push(p);
     });
 
+    // Create InstancedMeshes for main rose + faint reflection underneath
     const planeGeo = new THREE.PlaneGeometry(1, 1);
-    const instancedGroups = buckets.map((b, idx) => {
-      const mat = new THREE.MeshBasicMaterial({
-        map: b.tex,
+    const petalGroups = TEXT_GROUPS.map((g, bIdx) => {
+      const tex = createTextAtlas(g.phrases, g.color);
+      const list = petalItems.filter(it => it.bucket === bIdx);
+
+      const mainMat = new THREE.MeshBasicMaterial({
+        map: tex,
         transparent: true,
-        opacity: idx === 6 ? 0.88 : 0.72,
+        opacity: 0.74,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         side: THREE.DoubleSide
       });
-      const im = new THREE.InstancedMesh(planeGeo, mat, b.items.length);
-      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      rose.add(im);
-      return { mesh: im, items: b.items };
+      const mainMesh = new THREE.InstancedMesh(planeGeo, mainMat, list.length);
+      mainMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      rose.add(mainMesh);
+
+      const reflMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        opacity: 0.22,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const reflMesh = new THREE.InstancedMesh(planeGeo, reflMat, list.length);
+      reflMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      reflection.add(reflMesh);
+
+      return { mainMesh, reflMesh, items: list };
     });
 
+    const stemTex = createTextAtlas(Array(16).fill("Tubelight"), "#74c69d");
+    const stemMat = new THREE.MeshBasicMaterial({
+      map: stemTex,
+      transparent: true,
+      opacity: 0.88,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const stemMesh = new THREE.InstancedMesh(planeGeo, stemMat, stemItems.length);
+    rose.add(stemMesh);
+
+    const stemReflMat = new THREE.MeshBasicMaterial({
+      map: stemTex,
+      transparent: true,
+      opacity: 0.24,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const stemReflMesh = new THREE.InstancedMesh(planeGeo, stemReflMat, stemItems.length);
+    reflection.add(stemReflMesh);
+
+    const dummyMatrix = new THREE.Matrix4();
+    stemItems.forEach((st, idx) => {
+      dummyMatrix.compose(st.pos, st.quat, st.scale);
+      stemMesh.setMatrixAt(idx, dummyMatrix);
+      stemReflMesh.setMatrixAt(idx, dummyMatrix);
+    });
+    stemMesh.instanceMatrix.needsUpdate = true;
+    stemReflMesh.instanceMatrix.needsUpdate = true;
+
+    // Subtle background starlight dust
     const dustGeo = new THREE.BufferGeometry();
-    const dustPos = new Float32Array(200 * 3);
-    for (let d = 0; d < 200; d++) {
-      dustPos[d * 3]     = (Math.random() - 0.5) * 40;
-      dustPos[d * 3 + 1] = (Math.random() - 0.5) * 30;
-      dustPos[d * 3 + 2] = (Math.random() - 0.5) * 40;
+    const dustPos = new Float32Array(220 * 3);
+    for (let d = 0; d < 220; d++) {
+      dustPos[d * 3]     = (Math.random() - 0.5) * 44;
+      dustPos[d * 3 + 1] = (Math.random() - 0.5) * 34;
+      dustPos[d * 3 + 2] = (Math.random() - 0.5) * 44;
     }
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
     scene.add(new THREE.Points(
       dustGeo,
-      new THREE.PointsMaterial({ color: 0xffb3d1, size: 0.09, transparent: true, opacity: 0.5 })
+      new THREE.PointsMaterial({ color: 0xffc2dc, size: 0.09, transparent: true, opacity: 0.45 })
     ));
 
     const speedSlider = document.getElementById('speed-slider');
@@ -372,66 +512,29 @@
 
     const clock = new THREE.Clock();
     let lastElapsed = 0;
-    let swirlStart = 0;
+    let animStart = 0;
     let roseRotationY = 0;
-    const dummyMatrix = new THREE.Matrix4();
 
-    function resetSwirl() {
-      swirlStart = clock.getElapsedTime();
-      for (let g = 0; g < instancedGroups.length; g++) {
-        const list = instancedGroups[g].items;
+    function resetAnimation() {
+      animStart = clock.getElapsedTime();
+      for (let g = 0; g < petalGroups.length; g++) {
+        const list = petalGroups[g].items;
         for (let i = 0; i < list.length; i++) {
-          list[i].currPos.copy(list[i].startPos);
+          list[i].currPos.copy(list[i].scatterPos);
+          list[i].currQuat.copy(list[i].budQuat);
         }
       }
     }
 
-    document.getElementById('replay').addEventListener('click', resetSwirl);
+    document.getElementById('replay').addEventListener('click', resetAnimation);
 
     function animate() {
       requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
       const delta = Math.min(0.1, elapsed - lastElapsed);
       lastElapsed = elapsed;
-      const swirlElapsed = elapsed - swirlStart;
+      const tAnim = elapsed - animStart;
 
-      let settledCount = 0;
-      let totalCount = 0;
-
-      for (let g = 0; g < instancedGroups.length; g++) {
-        const { mesh, items } = instancedGroups[g];
-        totalCount += items.length;
-        for (let i = 0; i < items.length; i++) {
-          const it = items[i];
-          if (swirlElapsed > it.delay) {
-            it.currPos.lerp(it.targetPos, 0.06);
-          }
-          if (it.currPos.distanceToSquared(it.targetPos) < 0.02) {
-            settledCount++;
-          }
-          dummyMatrix.compose(it.currPos, it.targetQuat, it.scale);
-          mesh.setMatrixAt(i, dummyMatrix);
-        }
-        mesh.instanceMatrix.needsUpdate = true;
-      }
-
-      // Gentle intro drift, then full slider-controlled spin once the animation settles
-      const introSettled = swirlElapsed > 2.8 && settledCount / Math.max(1, totalCount) > 0.85;
-      const effectiveSpeed = introSettled ? spinSpeed : Math.min(spinSpeed, 0.25);
-      roseRotationY += delta * 0.35 * effectiveSpeed;
-      rose.rotation.y = roseRotationY;
-
-      controls.update();
-      renderer.render(scene, camera);
-    }
-
-    animate();
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-  </script>
-</body>
-</html>
+      for (let g = 0; g < petalGroups.length; g++) {
+        const { mainMesh, reflMesh, items } = petalGroups[g];
+        for (let i = 0; i < items.length; i
