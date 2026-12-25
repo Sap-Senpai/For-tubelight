@@ -11,7 +11,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #1b030c 0%, #060004 68%, #020001 100%);
+      background: radial-gradient(circle at 50% 42%, #1d030d 0%, #060004 68%, #020001 100%);
       touch-action: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -24,17 +24,30 @@
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+      padding: 18px 14px calc(16px + env(safe-area-inset-bottom));
       box-sizing: border-box;
     }
     #title {
-      color: rgba(255, 210, 228, 0.92);
+      color: rgba(255, 214, 232, 0.94);
       font-size: 13px;
       letter-spacing: 2px;
       text-transform: uppercase;
       text-shadow: 0 0 14px rgba(255, 55, 135, 0.9);
     }
-    #bottom-bar {
+    #controls-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 1, 6, 0.76);
+      padding: 10px 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 115, 168, 0.3);
+      backdrop-filter: blur(8px);
+      max-width: 94vw;
+    }
+    #bottom-row {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -42,37 +55,58 @@
       justify-content: center;
     }
     #hint {
-      color: rgba(255, 200, 222, 0.82);
-      font-size: 12px;
-      background: rgba(12, 1, 6, 0.72);
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 110, 165, 0.28);
+      color: rgba(255, 202, 224, 0.84);
+      font-size: 11.5px;
     }
     #replay {
-      pointer-events: auto;
       appearance: none;
       -webkit-appearance: none;
-      background: rgba(45, 5, 22, 0.84);
-      color: rgba(255, 230, 240, 0.96);
-      border: 1px solid rgba(255, 130, 175, 0.52);
+      background: rgba(52, 6, 26, 0.88);
+      color: rgba(255, 232, 242, 0.98);
+      border: 1px solid rgba(255, 135, 180, 0.55);
       border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12px;
+      padding: 5px 12px;
+      font-size: 11.5px;
       cursor: pointer;
     }
     #replay:active {
       transform: scale(0.95);
-      background: rgba(125, 14, 58, 0.95);
+      background: rgba(130, 14, 60, 0.95);
+    }
+    #speed-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      color: rgba(255, 212, 230, 0.9);
+      font-size: 11.5px;
+    }
+    #speed-slider {
+      flex: 1;
+      accent-color: #ff4d94;
+      cursor: pointer;
+    }
+    #speed-val {
+      min-width: 40px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #ff9ec7;
     }
   </style>
 </head>
 <body>
   <div id="ui">
-    <div id="title">I Love You Tubelight</div>
-    <div id="bottom-bar">
-      <div id="hint">Drag to rotate · Pinch to zoom in &amp; out</div>
-      <button id="replay" type="button">Replay</button>
+    <div id="title">The Language of Love · Tubelight</div>
+    <div id="controls-dock">
+      <div id="bottom-row">
+        <div id="hint">Drag to rotate · Pinch to zoom</div>
+        <button id="replay" type="button">Replay</button>
+      </div>
+      <div id="speed-wrap">
+        <label for="speed-slider">Spin speed</label>
+        <input id="speed-slider" type="range" min="0" max="3" step="0.05" value="0.65" />
+        <span id="speed-val">0.65×</span>
+      </div>
     </div>
   </div>
 
@@ -90,8 +124,9 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 320);
-    camera.position.set(0, 7.8, 22.5);
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 340);
+    // Slightly higher 3/4 framing so the rose bowl & stem read together
+    camera.position.set(0, 9.5, 24.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -102,106 +137,45 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 1.8;
-    controls.maxDistance = 62.0;
-    controls.target.set(0, -1.2, 0);
+    controls.minDistance = 1.6;
+    controls.maxDistance = 68.0;
+    controls.target.set(0, -1.3, 0);
 
-    // "I love you Tubelight" with Tubelight written in native scripts + world languages
-    const PHRASES = [
+    // Core high-frequency languages (English, Bengali, Hindi)
+    const PRIORITY_PHRASES = [
       "I love you Tubelight",
       "আমি তোমায় ভালোবাসি টিউবলাইট",
+      "Ami tomake bhalobashi Tubelight",
       "मैं तुमसे प्यार करता हूँ ट्यूबलाइट",
-      "사랑해 튜브라이트",
-      "愛してる チューブライト",
-      "我爱你 灯管",
-      "Я люблю тебя Тьюблайт",
-      "أحبك تيوبلايت",
-      "நான் உன்னை காதலிக்கிறேன் டியூப்லைட்",
-      "నేను నిన్ను ప్రేమిస్తున్నాను ట్యూబ్‌లైట్",
-      "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു ട്യൂബ്‌ലൈറ്റ്",
-      "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಟ್ಯೂಬ್‌ಲೈಟ್",
-      "હું તને પ્રેમ કરું છું ટ્યુબલાઇટ",
-      "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਟਿਊਬਲਾਈਟ",
-      "मी तुझ्यावर प्रेम करतो ट्यूबलाइट",
-      "ମୁଁ ତୁମକୁ ଭଲପାଏ ଟ୍ୟୁବ୍‌ଲାଇଟ୍",
-      "মই তোমাক ভাল পাওঁ টিউবলাইট",
-      "म तिमीलाई माया गर्छु ट्युबलाइट",
-      "මම ඔයාට ආදරෙයි ටියුබ්ලයිට්",
-      "ฉันรักคุณ ทิวบ์ไลท์",
-      "ຂ້ອຍຮັກເຈົ້າ ທິວໄລ",
-      "ချစ်တယ် တျုဘ်လိုက်",
-      "ខ្ញុំស្រលាញ់អ្នក ធ្យូបឡៃ",
-      "Σ' αγαπώ Τιούμπλαϊτ",
-      "אני אוהב אותך טיובלייט",
-      "دوستت دارم تیوب‌لایت",
-      "میں تم سے پیار کرتا ہوں ٹیوب لائٹ",
-      "زه تا سره مینه لرم ټیوب لایټ",
-      "მიყვარხარ ტუბლაით",
-      "Ես սիրում եմ քեզ Տյուբլայթ",
-      "እወድሻለሁ ቲዩብላይት",
-      "Би чамд хайртай Тюблайт",
-      "Мен сені жақсы көремін Тьюблайт",
-      "Мен сени сүйөм Тьюблайт",
-      "Ман туро дӯст медорам Тюблайт",
-      "Я тебе кохаю Тьюблайт",
-      "Я цябе кахаю Цьюблайт",
-      "Обичам те Тюблайт",
-      "Волим те Тјублајт",
-      "Те сакам Тјублајт",
-      "Te amo Tubelight",
-      "Je t'aime Tubelight",
-      "Ti amo Tubelight",
-      "Ich liebe dich Tubelight",
-      "Eu te amo Tubelight",
-      "Seni seviyorum Tubelight",
-      "Ik hou van jou Tubelight",
-      "Jag älskar dig Tubelight",
-      "Jeg elsker deg Tubelight",
-      "Jeg elsker dig Tubelight",
-      "Rakastan sinua Tubelight",
-      "Kocham cię Tubelight",
-      "Miluji tě Tubelight",
-      "Ľúbim ťa Tubelight",
-      "Szeretlek Tubelight",
-      "Te iubesc Tubelight",
-      "Volim te Tubelight",
-      "Te dua Tubelight",
-      "Es tevi mīlu Tubelight",
-      "Aš tave myliu Tubelight",
-      "Ma armastan sind Tubelight",
-      "Mahal kita Tubelight",
-      "Aku cinta kamu Tubelight",
-      "Saya cinta awak Tubelight",
-      "Anh yêu em Tubelight",
-      "Ngiyakuthanda Tubelight",
-      "Nakupenda Tubelight",
-      "Mwen renmen ou Tubelight",
-      "Ndinokuda Tubelight",
-      "Ke a go rata Tubelight",
-      "Ek het jou lief Tubelight",
-      "Tá grá agam duit Tubelight",
-      "Rwy'n dy garu di Tubelight",
-      "Maite zaitut Tubelight",
-      "T'estimo Tubelight",
-      "Quérote Tubelight",
-      "Aloha au iā ʻoe Tubelight",
-      "Aroha nui Tubelight",
-      "Ina sonki Tubelight",
-      "Mo nifẹ rẹ Tubelight",
-      "A na m hụ gị n'anya Tubelight",
-      "Men seni sevaman Tubelight",
-      "Səni sevirəm Tubelight",
-      "Mən səni sevirəm Tubelight",
-      "Ti voglio bene Tubelight",
-      "Je t'adore Tubelight",
-      "Te quiero Tubelight",
-      "Mi amor Tubelight",
-      "Saranghanda Tubelight",
-      "Kimi ga suki da Tubelight",
-      "Wǒ hěn ài nǐ Tubelight",
-      "Bhebbak Tubelight",
-      "Siempre contigo Tubelight"
+      "Main tumse pyaar karta hoon Tubelight"
     ];
+
+    // Secondary world languages & scripts
+    const OTHER_PHRASES = [
+      "사랑해 튜브라이트", "愛してる チューブライト", "我爱你 灯管", "Я люблю тебя Тьюблайт",
+      "أحبك تيوبلايت", "நான் உன்னை காதலிக்கிறேன் டியூப்லைட்", "నేను నిన్ను ప్రేమిస్తున్నాను ట్యూబ్‌లైట్",
+      "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു ട്യൂబ్‌ലൈట్", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಟ್ಯೂಬ್‌ಲೈಟ್",
+      "હું તને પ્રેમ કરું છું ટ્યુબલાઇટ", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਟਿਊਬਲਾਈટ", "मी तुझ्यावर प्रेम करतो ट्यूबलाइट",
+      "মই তোমাক ভাল পাওঁ টিউবলাইট", "म तिमीलाई माया गर्छु ट्युबलाइट", "මම ඔයාට ආදරෙයි ටියුබ්ලයිට්",
+      "ฉันรักคุณ ทิวบ์ไลท์", "Σ' αγαπώ Τιούμπλαϊτ", "אני אוהב אותך טיובלייט",
+      "دوستت دارم تیوب‌لایت", "میں تم سے پیار کرتا ہوں ٹیوب لائٹ", "მიყვარხარ ტუბლაით",
+      "Ես սիրում եմ քեզ Տյուբլայթ", "Te amo Tubelight", "Je t'aime Tubelight",
+      "Ti amo Tubelight", "Ich liebe dich Tubelight", "Eu te amo Tubelight",
+      "Seni seviyorum Tubelight", "Ik hou van jou Tubelight", "Jag älskar dig Tubelight",
+      "Mahal kita Tubelight", "Aku cinta kamu Tubelight", "Anh yêu em Tubelight",
+      "Ngiyakuthanda Tubelight", "Nakupenda Tubelight", "Rakastan sinua Tubelight",
+      "Kocham cię Tubelight", "Miluji tě Tubelight", "Szeretlek Tubelight", "Te iubesc Tubelight"
+    ];
+
+    // Build weighted phrase list (~55% English/Bengali/Hindi, ~45% others)
+    const WEIGHTED_PHRASES = [];
+    for (let i = 0; i < 120; i++) {
+      if (i % 11 < 6) {
+        WEIGHTED_PHRASES.push(PRIORITY_PHRASES[i % PRIORITY_PHRASES.length]);
+      } else {
+        WEIGHTED_PHRASES.push(OTHER_PHRASES[i % OTHER_PHRASES.length]);
+      }
+    }
 
     function createTextAtlas(phrases, colorHex) {
       const c = document.createElement('canvas');
@@ -226,8 +200,8 @@
     const BUCKET_COUNT = 6;
     const TEXT_GROUPS = Array.from({ length: BUCKET_COUNT }, (_, b) => {
       const slice = [];
-      for (let i = b; i < PHRASES.length; i += BUCKET_COUNT) {
-        slice.push(PHRASES[i]);
+      for (let i = b; i < WEIGHTED_PHRASES.length; i += BUCKET_COUNT) {
+        slice.push(WEIGHTED_PHRASES[i]);
       }
       const colors = ['#ffd6e8', '#ff9ec7', '#ff66a8', '#ff3b8d', '#e81e72', '#b81058'];
       return { phrases: slice, color: colors[b] };
@@ -288,7 +262,7 @@
       }
     }
 
-    // 2. Glowing green stem with Tubelight in multiple scripts
+    // 2. Green stem consisting strictly of "Tubelight"
     const STEM_COUNT = 260;
     for (let s = 0; s < STEM_COUNT; s++) {
       const st = s / (STEM_COUNT - 1);
@@ -312,7 +286,7 @@
       });
     }
 
-    // 3. Two leaves along the stem
+    // 3. Leaves also consisting strictly of "Tubelight"
     [-1, 1].forEach((side, idx) => {
       const LEAF_COUNT = 130;
       for (let l = 0; l < LEAF_COUNT; l++) {
@@ -341,10 +315,7 @@
     const buckets = [
       ...TEXT_GROUPS.map(g => ({ tex: createTextAtlas(g.phrases, g.color), items: [] })),
       {
-        tex: createTextAtlas([
-          "Tubelight", "টিউবলাইট", "ट्यूबलाइट", "튜브라이트",
-          "チューブライト", "تيوبلايت", "Тьюблайт", "டியூப்லைட்"
-        ], "#74c69d"),
+        tex: createTextAtlas(Array(14).fill("Tubelight"), "#74c69d"),
         items: []
       }
     ];
@@ -390,8 +361,19 @@
       new THREE.PointsMaterial({ color: 0xffb3d1, size: 0.09, transparent: true, opacity: 0.5 })
     ));
 
+    const speedSlider = document.getElementById('speed-slider');
+    const speedVal = document.getElementById('speed-val');
+    let spinSpeed = parseFloat(speedSlider.value);
+
+    speedSlider.addEventListener('input', () => {
+      spinSpeed = parseFloat(speedSlider.value);
+      speedVal.textContent = `${spinSpeed.toFixed(2)}×`;
+    });
+
     const clock = new THREE.Clock();
+    let lastElapsed = 0;
     let swirlStart = 0;
+    let roseRotationY = 0;
     const dummyMatrix = new THREE.Matrix4();
 
     function resetSwirl() {
@@ -409,14 +391,23 @@
     function animate() {
       requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
+      const delta = Math.min(0.1, elapsed - lastElapsed);
+      lastElapsed = elapsed;
       const swirlElapsed = elapsed - swirlStart;
+
+      let settledCount = 0;
+      let totalCount = 0;
 
       for (let g = 0; g < instancedGroups.length; g++) {
         const { mesh, items } = instancedGroups[g];
+        totalCount += items.length;
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
           if (swirlElapsed > it.delay) {
             it.currPos.lerp(it.targetPos, 0.06);
+          }
+          if (it.currPos.distanceToSquared(it.targetPos) < 0.02) {
+            settledCount++;
           }
           dummyMatrix.compose(it.currPos, it.targetQuat, it.scale);
           mesh.setMatrixAt(i, dummyMatrix);
@@ -424,7 +415,12 @@
         mesh.instanceMatrix.needsUpdate = true;
       }
 
-      rose.rotation.y = elapsed * 0.22;
+      // Gentle intro drift, then full slider-controlled spin once the animation settles
+      const introSettled = swirlElapsed > 2.8 && settledCount / Math.max(1, totalCount) > 0.85;
+      const effectiveSpeed = introSettled ? spinSpeed : Math.min(spinSpeed, 0.25);
+      roseRotationY += delta * 0.35 * effectiveSpeed;
+      rose.rotation.y = roseRotationY;
+
       controls.update();
       renderer.render(scene, camera);
     }
